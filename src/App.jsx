@@ -74,10 +74,10 @@ class ErrorBoundary extends Component {
   render() {
     if (this.state.error) {
       return (
-        <div style={{ padding:40, background:"#0a0d0f", color:"#fb7185", fontFamily:"monospace", minHeight:"100vh" }}>
+        <div style={{ padding:40, background:"#0f1a14", color:"#e05a2b", fontFamily:"monospace", minHeight:"100vh" }}>
           <div style={{ fontSize:18, marginBottom:16 }}>⚠️ Render error — please report this</div>
           <pre style={{ fontSize:12, color:"rgba(255,100,100,0.8)", whiteSpace:"pre-wrap" }}>{this.state.error?.message}{"\n\n"}{this.state.error?.stack}</pre>
-          <button onClick={() => this.setState({ error: null })} style={{ marginTop:24, padding:"8px 20px", background:"rgba(251,113,133,0.15)", border:"1px solid #fb7185", color:"#fb7185", borderRadius:8, cursor:"pointer", fontSize:13 }}>
+          <button onClick={() => this.setState({ error: null })} style={{ marginTop:24, padding:"8px 20px", background:"rgba(251,113,133,0.15)", border:"1px solid #e05a2b", color:"#e05a2b", borderRadius:8, cursor:"pointer", fontSize:13 }}>
             Try to recover
           </button>
         </div>
@@ -128,9 +128,9 @@ const BIOME_KEYWORDS = {
 };
 
 const PALETTE = [
-  "#4ade80","#60a5fa","#f59e0b","#a78bfa","#fb7185","#34d399",
-  "#22d3ee","#e879f9","#f97316","#facc15","#86efac","#67e8f9",
-  "#c084fc","#fda4af","#6ee7b7","#93c5fd",
+  "#64b67a","#8275ab","#f19b41","#f9fbfa","#787a7c","#4a9960",
+  "#6a5f99","#d4853a","#82c994","#a095c4","#f7b574","#c8cac9",
+  "#3d8a56","#5a4f87","#c47820","#b0d4bb",
 ];
 
 const fmt = (n) => (n || 0).toLocaleString();
@@ -344,8 +344,8 @@ function StatCard({ icon, label, value, sub, accent }) {
       onMouseLeave={e=>e.currentTarget.style.borderColor="rgba(255,255,255,0.08)"}
     >
       <div style={{ fontSize:22 }}>{icon}</div>
-      <div style={{ fontSize:28, fontWeight:700, color:accent, fontFamily:"'Syne',sans-serif", letterSpacing:"-0.5px" }}>{value}</div>
-      <div style={{ fontSize:13, color:"rgba(255,255,255,0.5)", fontFamily:"'DM Mono',monospace", textTransform:"uppercase", letterSpacing:"0.08em" }}>{label}</div>
+      <div style={{ fontSize:28, fontWeight:700, color:accent, fontFamily:"'Roboto',sans-serif", letterSpacing:"-0.5px" }}>{value}</div>
+      <div style={{ fontSize:13, color:"rgba(255,255,255,0.5)", fontFamily:"'Roboto Mono',monospace", textTransform:"uppercase", letterSpacing:"0.08em" }}>{label}</div>
       {sub && <div style={{ fontSize:12, color:"rgba(255,255,255,0.35)" }}>{sub}</div>}
       <div style={{ position:"absolute", top:0, right:0, width:60, height:60, background:accent+"10", borderRadius:"0 12px 0 60px" }} />
     </div>
@@ -362,23 +362,23 @@ function Bar({ value, max, color, height=8 }) {
 }
 
 function StatusBadge({ status }) {
-  const m = { digitized:{c:"#4ade80",l:"Digitized"}, pending:{c:"#f59e0b",l:"Pending"}, needs_review:{c:"#fb7185",l:"Review"} };
+  const m = { digitized:{c:"#64b67a",l:"Digitized"}, pending:{c:"#f19b41",l:"Pending"}, needs_review:{c:"#e05a2b",l:"Review"} };
   const s = m[status] || m.pending;
-  return <span style={{ background:s.c+"22", color:s.c, border:`1px solid ${s.c}44`, borderRadius:99, padding:"2px 10px", fontSize:11, fontFamily:"'DM Mono',monospace" }}>{s.l}</span>;
+  return <span style={{ background:s.c+"22", color:s.c, border:`1px solid ${s.c}44`, borderRadius:99, padding:"2px 10px", fontSize:11, fontFamily:"'Roboto Mono',monospace" }}>{s.l}</span>;
 }
 
 function ImgCell({ hasImage, count }) {
   return hasImage
-    ? <span style={{ color:"#4ade80", fontSize:12, fontFamily:"'DM Mono',monospace" }}>✓ {count}</span>
-    : <span style={{ color:"#fb7185", fontSize:12, fontFamily:"'DM Mono',monospace" }}>✗</span>;
+    ? <span style={{ color:"#64b67a", fontSize:12, fontFamily:"'Roboto Mono',monospace" }}>✓ {count}</span>
+    : <span style={{ color:"#e05a2b", fontSize:12, fontFamily:"'Roboto Mono',monospace" }}>✗</span>;
 }
 
 function CountryPill({ code, name, status, fetched, total }) {
-  const COL = { queued:"rgba(255,255,255,0.2)", loading:"#f59e0b", done:"#4ade80", error:"#fb7185", stopped:"#a78bfa" };
+  const COL = { queued:"rgba(255,255,255,0.2)", loading:"#f19b41", done:"#64b67a", error:"#e05a2b", stopped:"#8275ab" };
   const ICO = { queued:"·", loading:"⟳", done:"✓", error:"✗", stopped:"■" };
   const c   = COL[status] || COL.queued;
   return (
-    <div style={{ background:c+"18", border:`1px solid ${c}44`, borderRadius:8, padding:"6px 12px", fontSize:11, fontFamily:"'DM Mono',monospace", display:"flex", flexDirection:"column", gap:3, minWidth:110 }}>
+    <div style={{ background:c+"18", border:`1px solid ${c}44`, borderRadius:8, padding:"6px 12px", fontSize:11, fontFamily:"'Roboto Mono',monospace", display:"flex", flexDirection:"column", gap:3, minWidth:110 }}>
       <div style={{ display:"flex", gap:6, alignItems:"center", color:c }}>
         <span style={{ animation:status==="loading"?"spin 1s linear infinite":"none", display:"inline-block" }}>{ICO[status]||"·"}</span>
         <strong>{code}</strong>
@@ -430,37 +430,37 @@ function CSVLoadingScreen({ filename, loaded, total, records, counting }) {
     <div style={{ marginBottom:24 }}>
       <div style={{ background:"linear-gradient(135deg,rgba(167,139,250,0.08),rgba(96,165,250,0.05))", border:"1px solid rgba(167,139,250,0.25)", borderRadius:16, padding:"32px 40px", marginBottom:16 }}>
         <div style={{ display:"flex", alignItems:"center", gap:16, marginBottom:24 }}>
-          <div style={{ width:44, height:44, background:"linear-gradient(135deg,#a78bfa,#60a5fa)", borderRadius:12, display:"flex", alignItems:"center", justifyContent:"center", fontSize:22, flexShrink:0 }}>📂</div>
+          <div style={{ width:44, height:44, background:"linear-gradient(135deg,#8275ab,#8275ab)", borderRadius:12, display:"flex", alignItems:"center", justifyContent:"center", fontSize:22, flexShrink:0 }}>📂</div>
           <div>
-            <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:17 }}>Loading {filename}</div>
-            <div style={{ fontSize:12, color:"rgba(255,255,255,0.4)", fontFamily:"'DM Mono',monospace", marginTop:3 }}>{counting ? "Counting records…" : "Streaming records — dashboard updates live as data loads"}</div>
+            <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:17 }}>Loading {filename}</div>
+            <div style={{ fontSize:12, color:"rgba(255,255,255,0.4)", fontFamily:"'Roboto Mono',monospace", marginTop:3 }}>{counting ? "Counting records…" : "Streaming records — dashboard updates live as data loads"}</div>
           </div>
           <div style={{ marginLeft:"auto", textAlign:"right" }}>
-            <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:36, color:"#a78bfa", letterSpacing:"-1px" }}>{counting ? "…" : `${pctDone}%`}</div>
-            <div style={{ fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.35)" }}>{fmt(loaded)} / {fmt(total)}</div>
+            <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:800, fontSize:36, color:"#8275ab", letterSpacing:"-1px" }}>{counting ? "…" : `${pctDone}%`}</div>
+            <div style={{ fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.35)" }}>{fmt(loaded)} / {fmt(total)}</div>
           </div>
         </div>
         <div style={{ background:"rgba(255,255,255,0.08)", borderRadius:99, height:8, overflow:"hidden", marginBottom:24 }}>
-          <div style={{ width:`${pctDone}%`, height:"100%", background:"linear-gradient(90deg,#a78bfa,#60a5fa)", borderRadius:99, transition:"width 0.8s ease" }} />
+          <div style={{ width:`${pctDone}%`, height:"100%", background:"linear-gradient(90deg,#8275ab,#8275ab)", borderRadius:99, transition:"width 0.8s ease" }} />
         </div>
         {loaded > 0 && (
           <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:12, marginBottom:24 }}>
             {[
-              { icon:"📋", label:"Parsed so far",  val:fmt(loaded),        color:"#60a5fa" },
-              { icon:"🖼️", label:"With images",    val:fmt(withImg),       color:"#4ade80" },
-              { icon:"✅", label:"Digitized",       val:fmt(digitized),     color:"#a78bfa" },
-              { icon:"🧬", label:"Kingdoms found", val:kingdoms.length||"—", color:"#f59e0b" },
+              { icon:"📋", label:"Parsed so far",  val:fmt(loaded),        color:"#8275ab" },
+              { icon:"🖼️", label:"With images",    val:fmt(withImg),       color:"#64b67a" },
+              { icon:"✅", label:"Digitized",       val:fmt(digitized),     color:"#8275ab" },
+              { icon:"🧬", label:"Kingdoms found", val:kingdoms.length||"—", color:"#f19b41" },
             ].map(({ icon, label, val, color }) => (
               <div key={label} style={{ background:"rgba(255,255,255,0.04)", border:"1px solid rgba(255,255,255,0.08)", borderRadius:10, padding:"14px 16px", textAlign:"center" }}>
                 <div style={{ fontSize:18, marginBottom:6 }}>{icon}</div>
-                <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:20, color }}>{val}</div>
-                <div style={{ fontSize:11, color:"rgba(255,255,255,0.35)", fontFamily:"'DM Mono',monospace", textTransform:"uppercase", letterSpacing:"0.06em", marginTop:3 }}>{label}</div>
+                <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:20, color }}>{val}</div>
+                <div style={{ fontSize:11, color:"rgba(255,255,255,0.35)", fontFamily:"'Roboto Mono',monospace", textTransform:"uppercase", letterSpacing:"0.06em", marginTop:3 }}>{label}</div>
               </div>
             ))}
           </div>
         )}
         <div style={{ background:"rgba(255,255,255,0.03)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:10, padding:"16px 20px", opacity:factVisible?1:0, transition:"opacity 0.4s ease" }}>
-          <div style={{ fontSize:10, fontFamily:"'DM Mono',monospace", color:"#a78bfa", textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:8 }}>💡 Did you know?</div>
+          <div style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"#8275ab", textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:8 }}>💡 Did you know?</div>
           <div style={{ fontSize:13, color:"rgba(255,255,255,0.65)", lineHeight:1.7 }}>{LOADING_FACTS[factIdx]}</div>
         </div>
       </div>
@@ -481,9 +481,9 @@ function CacheRestoreScreen({ loaded, total, chunk, chunks }) {
   return (
     <div style={{
       position: "fixed", inset: 0, zIndex: 9999,
-      background: "linear-gradient(135deg, #0a0d0f 0%, #0d1117 100%)",
+      background: "linear-gradient(135deg, #0d1a12 0%, #0f1a14 100%)",
       display: "flex", alignItems: "center", justifyContent: "center",
-      fontFamily: "'DM Sans', sans-serif",
+      fontFamily: "'Roboto',sans-serif",
     }}>
       {/* Subtle animated background rings */}
       <div style={{ position:"absolute", inset:0, overflow:"hidden", pointerEvents:"none" }}>
@@ -512,12 +512,12 @@ function CacheRestoreScreen({ loaded, total, chunk, chunks }) {
 
         {/* Spinner + title */}
         <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:10, marginBottom:10 }}>
-          <span style={{ fontFamily:"'DM Mono',monospace", fontSize:18, color:"#a78bfa" }}>{dots[dotIdx]}</span>
-          <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:22, color:"#e8eaed" }}>
+          <span style={{ fontFamily:"'Roboto Mono',monospace", fontSize:18, color:"#8275ab" }}>{dots[dotIdx]}</span>
+          <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:22, color:"#f9fbfa" }}>
             Restoring session
           </div>
         </div>
-        <div style={{ fontSize:13, color:"rgba(255,255,255,0.4)", fontFamily:"'DM Mono',monospace", marginBottom:32 }}>
+        <div style={{ fontSize:13, color:"rgba(255,255,255,0.4)", fontFamily:"'Roboto Mono',monospace", marginBottom:32 }}>
           Loading cached records from local storage — no re-upload needed
         </div>
 
@@ -525,7 +525,7 @@ function CacheRestoreScreen({ loaded, total, chunk, chunks }) {
         <div style={{ background:"rgba(255,255,255,0.07)", borderRadius:99, height:6, overflow:"hidden", marginBottom:14 }}>
           <div style={{
             width: `${pct}%`, height:"100%",
-            background: "linear-gradient(90deg, #a78bfa, #60a5fa)",
+            background: "linear-gradient(90deg, #8275ab, #8275ab)",
             borderRadius: 99,
             transition: "width 0.3s ease",
             boxShadow: "0 0 12px rgba(167,139,250,0.5)",
@@ -533,8 +533,8 @@ function CacheRestoreScreen({ loaded, total, chunk, chunks }) {
         </div>
 
         {/* Stats row */}
-        <div style={{ display:"flex", justifyContent:"center", gap:28, fontSize:12, fontFamily:"'DM Mono',monospace" }}>
-          <span style={{ color:"#a78bfa", fontWeight:700, fontSize:15 }}>{pct}%</span>
+        <div style={{ display:"flex", justifyContent:"center", gap:28, fontSize:12, fontFamily:"'Roboto Mono',monospace" }}>
+          <span style={{ color:"#8275ab", fontWeight:700, fontSize:15 }}>{pct}%</span>
           <span style={{ color:"rgba(255,255,255,0.35)" }}>
             {total > 0 ? `${fmt(loaded)} / ${fmt(total)} records` : `chunk ${chunk} / ${chunks}`}
           </span>
@@ -551,7 +551,7 @@ function CacheRestoreScreen({ loaded, total, chunk, chunks }) {
 // ─── Families by Kingdom ──────────────────────────────────────────────────────
 
 
-const KINGDOM_COLORS = { Plantae:"#4ade80", Animalia:"#60a5fa", Fungi:"#f59e0b", Chromista:"#e879f9", "Bacteria/Archaea":"#fb7185", Other:"#94a3b8" };
+const KINGDOM_COLORS = { Plantae:"#64b67a", Animalia:"#8275ab", Fungi:"#f19b41", Chromista:"#8275ab", "Bacteria/Archaea":"#e05a2b", Other:"#787a7c" };
 const KINGDOM_ICONS  = { Plantae:"🌿", Animalia:"🐾", Fungi:"🍄", Chromista:"🔬", "Bacteria/Archaea":"🧫", Other:"❓" };
 
 function FamiliesByKingdom({ records }) {
@@ -581,7 +581,7 @@ function FamiliesByKingdom({ records }) {
 
   return (
     <div style={{ background:"rgba(255,255,255,0.03)", border:"1px solid rgba(255,255,255,0.08)", borderRadius:12, padding:"24px" }}>
-      <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:15, marginBottom:4 }}>Top Families by Kingdom</div>
+      <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:15, marginBottom:4 }}>Top Families by Kingdom</div>
       <div style={{ fontSize:12, color:"rgba(255,255,255,0.35)", marginBottom:16 }}>Top 10 families · image coverage shown</div>
       <div style={{ display:"flex", gap:8, marginBottom:24, flexWrap:"wrap" }}>
         {kingdoms.map(k => {
@@ -589,7 +589,7 @@ function FamiliesByKingdom({ records }) {
           const isActive = (activeKingdom || kingdoms[0]) === k;
           const kCol = KINGDOM_COLORS[k] || "#94a3b8";
           return (
-            <button type="button" key={k} onClick={() => setActiveKingdom(k)} style={{ background:isActive?kCol+"22":"rgba(255,255,255,0.04)", border:`1px solid ${isActive?kCol+"66":"rgba(255,255,255,0.1)"}`, color:isActive?kCol:"rgba(255,255,255,0.45)", borderRadius:8, padding:"6px 14px", cursor:"pointer", fontSize:12, fontFamily:"'DM Mono',monospace", display:"flex", alignItems:"center", gap:6 }}>
+            <button type="button" key={k} onClick={() => setActiveKingdom(k)} style={{ background:isActive?kCol+"22":"rgba(255,255,255,0.04)", border:`1px solid ${isActive?kCol+"66":"rgba(255,255,255,0.1)"}`, color:isActive?kCol:"rgba(255,255,255,0.45)", borderRadius:8, padding:"6px 14px", cursor:"pointer", fontSize:12, fontFamily:"'Roboto Mono',monospace", display:"flex", alignItems:"center", gap:6 }}>
               <span>{KINGDOM_ICONS[k]||"•"}</span><span>{k}</span><span style={{ opacity:0.55 }}>({fmt(total)})</span>
             </button>
           );
@@ -598,10 +598,10 @@ function FamiliesByKingdom({ records }) {
       <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
         {families.map((f,i) => (
           <div key={f.name} style={{ display:"flex", alignItems:"center", gap:12 }}>
-            <div style={{ width:20, fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.25)", textAlign:"right" }}>{i+1}</div>
+            <div style={{ width:20, fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.25)", textAlign:"right" }}>{i+1}</div>
             <div style={{ width:180, fontSize:13, fontStyle:"italic", color:"rgba(255,255,255,0.85)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{f.name}</div>
             <div style={{ flex:1 }}><Bar value={f.withImage} max={f.total} color={col} height={6} /></div>
-            <div style={{ width:180, flexShrink:0, textAlign:"right", fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.4)", whiteSpace:"nowrap" }}>{fmt(f.total)} rec · {pct(f.withImage,f.total)}% img</div>
+            <div style={{ width:180, flexShrink:0, textAlign:"right", fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.4)", whiteSpace:"nowrap" }}>{fmt(f.total)} rec · {pct(f.withImage,f.total)}% img</div>
           </div>
         ))}
       </div>
@@ -721,13 +721,13 @@ function CountryGroup({ country, insts, onOpen, open, onToggle }) {
         onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.06)"}
         onMouseLeave={e => e.currentTarget.style.background = "rgba(255,255,255,0.03)"}
       >
-        <div style={{ fontSize:14, color:"rgba(255,255,255,0.4)", fontFamily:"'DM Mono',monospace", transition:"transform 0.2s", transform: open ? "rotate(90deg)" : "rotate(0deg)" }}>▶</div>
-        <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:16 }}>{country}</div>
+        <div style={{ fontSize:14, color:"rgba(255,255,255,0.4)", fontFamily:"'Roboto Mono',monospace", transition:"transform 0.2s", transform: open ? "rotate(90deg)" : "rotate(0deg)" }}>▶</div>
+        <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:16 }}>{country}</div>
         <div style={{ flex:1, height:1, background:"rgba(255,255,255,0.07)" }} />
-        <div style={{ display:"flex", gap:16, fontSize:12, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.35)" }}>
+        <div style={{ display:"flex", gap:16, fontSize:12, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.35)" }}>
           <span>{insts.length} institution{insts.length !== 1 ? "s" : ""}</span>
           <span>{fmt(cTotal)} records</span>
-          <span style={{ color:"#4ade80" }}>{pct(cImaged, cTotal)}% imaged</span>
+          <span style={{ color:"#64b67a" }}>{pct(cImaged, cTotal)}% imaged</span>
         </div>
       </div>
       {/* Cards — collapsible */}
@@ -754,35 +754,35 @@ function InstCard({ inst, rank, onOpen }) {
     >
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:14 }}>
         <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-          <div style={{ width:28, height:28, borderRadius:7, background:col+"22", border:`1px solid ${col}44`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:11, fontFamily:"'DM Mono',monospace", color:col, fontWeight:700 }}>{rank}</div>
+          <div style={{ width:28, height:28, borderRadius:7, background:col+"22", border:`1px solid ${col}44`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:11, fontFamily:"'Roboto Mono',monospace", color:col, fontWeight:700 }}>{rank}</div>
           <div>
-            <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:15 }}>{inst.code}</div>
+            <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:15 }}>{inst.code}</div>
             {INST_FULL_NAME[inst.code] && <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", marginTop:2, lineHeight:1.4 }}>{INST_FULL_NAME[inst.code]}</div>}
-            {SADC_INST_CODES.has(inst.code) && <div style={{ fontSize:10, fontFamily:"'DM Mono',monospace", color:"#4ade80", marginTop:3 }}>● SADC HOLDER</div>}
+            {SADC_INST_CODES.has(inst.code) && <div style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"#64b67a", marginTop:3 }}>● SADC HOLDER</div>}
           </div>
         </div>
         <div style={{ textAlign:"right" }}>
-          <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:28, color:col, letterSpacing:"-1px", lineHeight:1 }}>{p}%</div>
-          <div style={{ fontSize:10, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)", marginTop:2 }}>imaged</div>
+          <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:800, fontSize:28, color:col, letterSpacing:"-1px", lineHeight:1 }}>{p}%</div>
+          <div style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)", marginTop:2 }}>imaged</div>
         </div>
       </div>
       <Bar value={inst.withImage} max={inst.total} color={col} height={6} />
       <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:8, marginTop:14 }}>
-        {[["Total", fmt(inst.total), "rgba(255,255,255,0.7)"], ["Imaged", fmt(inst.withImage), "#4ade80"], ["Missing", fmt(inst.total - inst.withImage), "#fb7185"]].map(([label, val, color]) => (
+        {[["Total", fmt(inst.total), "rgba(255,255,255,0.7)"], ["Imaged", fmt(inst.withImage), "#64b67a"], ["Missing", fmt(inst.total - inst.withImage), "#e05a2b"]].map(([label, val, color]) => (
           <div key={label} style={{ background:"rgba(255,255,255,0.03)", borderRadius:7, padding:"8px 10px", textAlign:"center" }}>
-            <div style={{ fontSize:14, fontWeight:700, fontFamily:"'Syne',sans-serif", color }}>{val}</div>
-            <div style={{ fontSize:10, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)", textTransform:"uppercase", letterSpacing:"0.06em", marginTop:2 }}>{label}</div>
+            <div style={{ fontSize:14, fontWeight:700, fontFamily:"'Roboto',sans-serif", color }}>{val}</div>
+            <div style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)", textTransform:"uppercase", letterSpacing:"0.06em", marginTop:2 }}>{label}</div>
           </div>
         ))}
       </div>
       {(inst.typeCount > 0 || inst.countries?.length > 0) && (
         <div style={{ marginTop:12, display:"flex", gap:8, flexWrap:"wrap" }}>
-          {inst.typeCount > 0 && <span style={{ background:"rgba(251,113,133,0.12)", border:"1px solid rgba(251,113,133,0.3)", color:"#fb7185", borderRadius:6, padding:"3px 10px", fontSize:11, fontFamily:"'DM Mono',monospace" }}>🏷️ {fmt(inst.typeCount)} types</span>}
-          {inst.countries?.slice(0, 4).map(c => <span key={c} style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", color:"rgba(255,255,255,0.45)", borderRadius:6, padding:"3px 10px", fontSize:11, fontFamily:"'DM Mono',monospace" }}>{c}</span>)}
-          {inst.countries?.length > 4 && <span style={{ color:"rgba(255,255,255,0.25)", fontSize:11, fontFamily:"'DM Mono',monospace", padding:"3px 6px" }}>+{inst.countries.length - 4} more</span>}
+          {inst.typeCount > 0 && <span style={{ background:"rgba(251,113,133,0.12)", border:"1px solid rgba(251,113,133,0.3)", color:"#e05a2b", borderRadius:6, padding:"3px 10px", fontSize:11, fontFamily:"'Roboto Mono',monospace" }}>🏷️ {fmt(inst.typeCount)} types</span>}
+          {inst.countries?.slice(0, 4).map(c => <span key={c} style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", color:"rgba(255,255,255,0.45)", borderRadius:6, padding:"3px 10px", fontSize:11, fontFamily:"'Roboto Mono',monospace" }}>{c}</span>)}
+          {inst.countries?.length > 4 && <span style={{ color:"rgba(255,255,255,0.25)", fontSize:11, fontFamily:"'Roboto Mono',monospace", padding:"3px 6px" }}>+{inst.countries.length - 4} more</span>}
         </div>
       )}
-      <div style={{ marginTop:14, fontSize:11, fontFamily:"'DM Mono',monospace", color:col, opacity:0.6, textAlign:"center", letterSpacing:"0.06em" }}>→ view records</div>
+      <div style={{ marginTop:14, fontSize:11, fontFamily:"'Roboto Mono',monospace", color:col, opacity:0.6, textAlign:"center", letterSpacing:"0.06em" }}>→ view records</div>
     </div>
   );
 }
@@ -803,30 +803,30 @@ function InstDetailPage({ instCode, instMap, records, onBack }) {
   const imgPct   = inst.total > 0 ? (inst.withImage / inst.total) * 100 : 0;
   const noCoords = subset.filter(r => !r.hasCoords).length;
   const instSuggestions = [
-    imgPct < 30  && { tag:"CRITICAL", color:"#fb7185", text:`Only ${pct(inst.withImage,inst.total)}% of ${fmt(inst.total)} records are imaged — urgent digitisation sprint recommended.` },
-    imgPct < 60 && imgPct >= 30 && { tag:"HIGH", color:"#f59e0b", text:`${pct(inst.withImage,inst.total)}% image coverage — a targeted imaging campaign could close this gap.` },
-    (inst.typeCount||0) > 0 && (inst.withImage / Math.max(inst.typeCount,1)) < 0.5 && { tag:"HIGH", color:"#f59e0b", text:`${fmt(inst.typeCount)} type specimen${inst.typeCount>1?"s":""} in collection — types are irreplaceable and should be prioritised for imaging.` },
-    noCoords > 0 && { tag:"MED", color:"#a78bfa", text:`${fmt(noCoords)} records (${pct(noCoords,inst.total)}%) lack coordinates — retroactive georeferencing would improve discoverability.` },
-    imgPct >= 80 && { tag:"GOOD", color:"#4ade80", text:`Strong image coverage at ${pct(inst.withImage,inst.total)}% — consider sharing imaging workflow as a model for other institutions.` },
+    imgPct < 30  && { tag:"CRITICAL", color:"#e05a2b", text:`Only ${pct(inst.withImage,inst.total)}% of ${fmt(inst.total)} records are imaged — urgent digitisation sprint recommended.` },
+    imgPct < 60 && imgPct >= 30 && { tag:"HIGH", color:"#f19b41", text:`${pct(inst.withImage,inst.total)}% image coverage — a targeted imaging campaign could close this gap.` },
+    (inst.typeCount||0) > 0 && (inst.withImage / Math.max(inst.typeCount,1)) < 0.5 && { tag:"HIGH", color:"#f19b41", text:`${fmt(inst.typeCount)} type specimen${inst.typeCount>1?"s":""} in collection — types are irreplaceable and should be prioritised for imaging.` },
+    noCoords > 0 && { tag:"MED", color:"#8275ab", text:`${fmt(noCoords)} records (${pct(noCoords,inst.total)}%) lack coordinates — retroactive georeferencing would improve discoverability.` },
+    imgPct >= 80 && { tag:"GOOD", color:"#64b67a", text:`Strong image coverage at ${pct(inst.withImage,inst.total)}% — consider sharing imaging workflow as a model for other institutions.` },
   ].filter(Boolean);
   return (
     <div style={{ animation:"fadeUp 0.3s ease" }}>
-      <button type="button" onClick={onBack} style={{ background:"rgba(255,255,255,0.06)", border:"1px solid rgba(255,255,255,0.12)", color:"rgba(255,255,255,0.6)", borderRadius:8, padding:"7px 16px", cursor:"pointer", fontSize:12, fontFamily:"'DM Mono',monospace", marginBottom:24 }}>
+      <button type="button" onClick={onBack} style={{ background:"rgba(255,255,255,0.06)", border:"1px solid rgba(255,255,255,0.12)", color:"rgba(255,255,255,0.6)", borderRadius:8, padding:"7px 16px", cursor:"pointer", fontSize:12, fontFamily:"'Roboto Mono',monospace", marginBottom:24 }}>
         ← Back to Institutions
       </button>
       <div style={{ background:`linear-gradient(135deg,${col}12,rgba(255,255,255,0.02))`, border:`1px solid ${col}33`, borderRadius:16, padding:"32px 40px", marginBottom:24 }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", flexWrap:"wrap", gap:20 }}>
           <div>
-            <div style={{ fontSize:11, fontFamily:"'DM Mono',monospace", color:col, textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:8 }}>{SADC_INST_CODES.has(instCode) ? "● SADC Institution" : "Institution"}</div>
-            <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:40, color:"#e8eaed", letterSpacing:"-1px", lineHeight:1 }}>{instCode}</div>
+            <div style={{ fontSize:11, fontFamily:"'Roboto Mono',monospace", color:col, textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:8 }}>{SADC_INST_CODES.has(instCode) ? "● SADC Institution" : "Institution"}</div>
+            <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:800, fontSize:40, color:"#f9fbfa", letterSpacing:"-1px", lineHeight:1 }}>{instCode}</div>
             {INST_FULL_NAME[instCode] && <div style={{ fontSize:14, color:"rgba(255,255,255,0.55)", marginTop:6 }}>{INST_FULL_NAME[instCode]}</div>}
             <div style={{ fontSize:13, color:"rgba(255,255,255,0.4)", marginTop:8 }}>Specimens from: {inst.countries?.join(", ") || "—"}</div>
           </div>
           <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:20 }}>
-            {[["Total", fmt(inst.total), "rgba(255,255,255,0.8)"], ["Imaged", `${pct(inst.withImage, inst.total)}%`, "#4ade80"], ["Missing", fmt(inst.total - inst.withImage), "#fb7185"], ["Types", fmt(inst.typeCount || 0), "#f59e0b"]].map(([label, val, color]) => (
+            {[["Total", fmt(inst.total), "rgba(255,255,255,0.8)"], ["Imaged", `${pct(inst.withImage, inst.total)}%`, "#64b67a"], ["Missing", fmt(inst.total - inst.withImage), "#e05a2b"], ["Types", fmt(inst.typeCount || 0), "#f19b41"]].map(([label, val, color]) => (
               <div key={label} style={{ textAlign:"center" }}>
-                <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:24, color }}>{val}</div>
-                <div style={{ fontSize:10, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.35)", textTransform:"uppercase", letterSpacing:"0.06em", marginTop:4 }}>{label}</div>
+                <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:24, color }}>{val}</div>
+                <div style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.35)", textTransform:"uppercase", letterSpacing:"0.06em", marginTop:4 }}>{label}</div>
               </div>
             ))}
           </div>
@@ -850,18 +850,18 @@ function InstDetailPage({ instCode, instMap, records, onBack }) {
           const maxProv = entries[0][1].total;
           return (
             <div style={{ background:"rgba(255,255,255,0.03)", border:"1px solid rgba(255,255,255,0.08)", borderRadius:12, padding:"20px 24px" }}>
-              <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:14, marginBottom:4 }}>Province Distribution</div>
-              <div style={{ fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)", marginBottom:16 }}>Records by province — green = imaged</div>
+              <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:14, marginBottom:4 }}>Province Distribution</div>
+              <div style={{ fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)", marginBottom:16 }}>Records by province — green = imaged</div>
               <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
                 {entries.map(([p, v]) => (
                   <div key={p} style={{ display:"flex", alignItems:"center", gap:12 }}>
-                    <div style={{ width:160, fontSize:13, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.75)", flexShrink:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{p}</div>
+                    <div style={{ width:160, fontSize:13, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.75)", flexShrink:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{p}</div>
                     <div style={{ flex:1, position:"relative" }}>
                       <Bar value={v.total} max={maxProv} color="rgba(96,165,250,0.25)" height={6} />
-                      <div style={{ position:"absolute", top:0, left:0, height:"100%", width:`${(v.withImage/maxProv)*100}%`, background:"#4ade80", opacity:0.7, borderRadius:99, transition:"width 0.5s ease" }} />
+                      <div style={{ position:"absolute", top:0, left:0, height:"100%", width:`${(v.withImage/maxProv)*100}%`, background:"#64b67a", opacity:0.7, borderRadius:99, transition:"width 0.5s ease" }} />
                     </div>
-                    <div style={{ width:120, fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.4)", textAlign:"right", flexShrink:0, whiteSpace:"nowrap" }}>
-                      {fmt(v.total)} · <span style={{ color:"#4ade80" }}>{v.total>0?((v.withImage/v.total)*100).toFixed(0):0}%</span>
+                    <div style={{ width:120, fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.4)", textAlign:"right", flexShrink:0, whiteSpace:"nowrap" }}>
+                      {fmt(v.total)} · <span style={{ color:"#64b67a" }}>{v.total>0?((v.withImage/v.total)*100).toFixed(0):0}%</span>
                     </div>
                   </div>
                 ))}
@@ -881,11 +881,11 @@ function InstDetailPage({ instCode, instMap, records, onBack }) {
           if (r.hasImage) kingdomMap[k].withImage++;
         });
         const kingdoms = Object.entries(kingdomMap).sort((a,b) => b[1].total - a[1].total);
-        const kColors = { Plantae:"#4ade80", Animalia:"#60a5fa", Fungi:"#f59e0b", Chromista:"#e879f9", "Bacteria/Archaea":"#fb7185", Other:"#94a3b8" };
+        const kColors = { Plantae:"#64b67a", Animalia:"#8275ab", Fungi:"#f19b41", Chromista:"#8275ab", "Bacteria/Archaea":"#e05a2b", Other:"#787a7c" };
         const total = subset.length;
         return (
           <div style={{ background:"rgba(255,255,255,0.03)", border:"1px solid rgba(255,255,255,0.08)", borderRadius:12, padding:"20px 24px", marginBottom:20 }}>
-            <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:14, marginBottom:16 }}>Kingdom Composition</div>
+            <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:14, marginBottom:16 }}>Kingdom Composition</div>
             {/* Stacked bar — segments clickable */}
             <div style={{ display:"flex", height:28, borderRadius:8, overflow:"hidden", marginBottom:16, gap:2 }}>
               {kingdoms.map(([k, v]) => {
@@ -912,11 +912,11 @@ function InstDetailPage({ instCode, instMap, records, onBack }) {
                     <div style={{ width:10, height:10, borderRadius:3, background:c, flexShrink:0 }} />
                     <div style={{ width:140, fontSize:13, color: isActive ? c : "rgba(255,255,255,0.8)", fontWeight: isActive ? 600 : 400 }}>{k}</div>
                     <div style={{ flex:1 }}><Bar value={v.withImage} max={v.total} color={c} height={5} /></div>
-                    <div style={{ width:180, textAlign:"right", fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.4)", display:"flex", gap:12, justifyContent:"flex-end" }}>
+                    <div style={{ width:180, textAlign:"right", fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.4)", display:"flex", gap:12, justifyContent:"flex-end" }}>
                       <span>{fmt(v.total)} records</span>
                       <span style={{ color:c }}>{pct(v.withImage, v.total)}% imaged</span>
                     </div>
-                    {isActive && <div style={{ fontSize:10, fontFamily:"'DM Mono',monospace", color:c, marginLeft:4 }}>✕</div>}
+                    {isActive && <div style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color:c, marginLeft:4 }}>✕</div>}
                   </div>
                 );
               })}
@@ -926,11 +926,11 @@ function InstDetailPage({ instCode, instMap, records, onBack }) {
       })()}
       {instSuggestions.length > 0 && (
         <div style={{ background:"rgba(167,139,250,0.04)", border:"1px solid rgba(167,139,250,0.15)", borderRadius:12, padding:"18px 22px", marginBottom:20 }}>
-          <div style={{ fontSize:12, fontFamily:"'DM Mono',monospace", color:"rgba(167,139,250,0.7)", textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:12 }}>💡 Collection Insights</div>
+          <div style={{ fontSize:12, fontFamily:"'Roboto Mono',monospace", color:"rgba(167,139,250,0.7)", textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:12 }}>💡 Collection Insights</div>
           <div style={{ display:"flex", flexDirection:"column", gap:9 }}>
             {instSuggestions.map((s,i) => (
               <div key={i} style={{ display:"flex", gap:12, alignItems:"flex-start" }}>
-                <span style={{ background:s.color+"22", color:s.color, border:`1px solid ${s.color}44`, borderRadius:6, padding:"2px 8px", fontSize:10, fontFamily:"'DM Mono',monospace", whiteSpace:"nowrap", marginTop:1, flexShrink:0 }}>{s.tag}</span>
+                <span style={{ background:s.color+"22", color:s.color, border:`1px solid ${s.color}44`, borderRadius:6, padding:"2px 8px", fontSize:10, fontFamily:"'Roboto Mono',monospace", whiteSpace:"nowrap", marginTop:1, flexShrink:0 }}>{s.tag}</span>
                 <span style={{ fontSize:13, color:"rgba(255,255,255,0.65)", lineHeight:1.6 }}>{s.text}</span>
               </div>
             ))}
@@ -939,19 +939,19 @@ function InstDetailPage({ instCode, instMap, records, onBack }) {
       )}
       <div style={{ display:"flex", gap:10, marginBottom:16, flexWrap:"wrap", alignItems:"center" }}>
         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search taxon, family or catalogue no…"
-          style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:8, padding:"9px 16px", color:"#e8eaed", fontSize:13, fontFamily:"'DM Mono',monospace", width:300 }} />
+          style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:8, padding:"9px 16px", color:"#f9fbfa", fontSize:13, fontFamily:"'Roboto Mono',monospace", width:300 }} />
         <div style={{ display:"flex", gap:6 }}>
           {[["all","All"],["digitized","Digitized"],["pending","Pending"],["needs_review","Review"]].map(([v,l]) => (
-            <button type="button" key={v} onClick={() => setStatus(v)} style={{ background:status===v?col+"22":"rgba(255,255,255,0.04)", border:`1px solid ${status===v?col+"66":"rgba(255,255,255,0.08)"}`, color:status===v?col:"rgba(255,255,255,0.4)", borderRadius:7, padding:"7px 14px", cursor:"pointer", fontSize:12, fontFamily:"'DM Mono',monospace" }}>{l}</button>
+            <button type="button" key={v} onClick={() => setStatus(v)} style={{ background:status===v?col+"22":"rgba(255,255,255,0.04)", border:`1px solid ${status===v?col+"66":"rgba(255,255,255,0.08)"}`, color:status===v?col:"rgba(255,255,255,0.4)", borderRadius:7, padding:"7px 14px", cursor:"pointer", fontSize:12, fontFamily:"'Roboto Mono',monospace" }}>{l}</button>
           ))}
         </div>
-        <span style={{ marginLeft:"auto", fontSize:12, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)" }}>
+        <span style={{ marginLeft:"auto", fontSize:12, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)" }}>
           {fmt(filtered.length)} of {fmt(subset.length)} shown
-          {kingdom !== "all" && <span style={{ color: {Plantae:"#4ade80",Animalia:"#60a5fa",Fungi:"#f59e0b",Chromista:"#e879f9","Bacteria/Archaea":"#fb7185",Other:"#94a3b8"}[kingdom]||"#94a3b8", marginLeft:8 }}>· {kingdom} only</span>}
+          {kingdom !== "all" && <span style={{ color: {Plantae:"#64b67a",Animalia:"#8275ab",Fungi:"#f19b41",Chromista:"#8275ab","Bacteria/Archaea":"#e05a2b",Other:"#787a7c"}[kingdom]||"#94a3b8", marginLeft:8 }}>· {kingdom} only</span>}
         </span>
       </div>
       <div style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:12, overflow:"hidden" }}>
-        <div style={{ display:"grid", gridTemplateColumns:"1.2fr 2.2fr 1.2fr 1fr 0.8fr 0.6fr 0.9fr", padding:"11px 20px", borderBottom:"1px solid rgba(255,255,255,0.07)", fontSize:10, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)", textTransform:"uppercase", letterSpacing:"0.08em" }}>
+        <div style={{ display:"grid", gridTemplateColumns:"1.2fr 2.2fr 1.2fr 1fr 0.8fr 0.6fr 0.9fr", padding:"11px 20px", borderBottom:"1px solid rgba(255,255,255,0.07)", fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)", textTransform:"uppercase", letterSpacing:"0.08em" }}>
           {["Cat. No.","Taxon","Kingdom","Locality","Year","Imgs","Status"].map(h => <div key={h}>{h}</div>)}
         </div>
         {filtered.length === 0 && <div style={{ textAlign:"center", padding:"40px", color:"rgba(255,255,255,0.25)", fontSize:13 }}>No records match.</div>}
@@ -968,11 +968,11 @@ function InstDetailPage({ instCode, instMap, records, onBack }) {
                 onMouseEnter={e => { if (!isSelected) e.currentTarget.style.background = "rgba(255,255,255,0.03)"; }}
                 onMouseLeave={e => { if (!isSelected) e.currentTarget.style.background = "transparent"; }}
               >
-                <div style={{ fontFamily:"'DM Mono',monospace", fontSize:11, color:"#60a5fa" }}>{r.catNum}</div>
+                <div style={{ fontFamily:"'Roboto Mono',monospace", fontSize:11, color:"#8275ab" }}>{r.catNum}</div>
                 <div style={{ fontStyle:"italic", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{r.taxon}</div>
                 <div style={{ color:"rgba(255,255,255,0.45)", fontSize:11 }}>{r.kingdom}</div>
                 <div style={{ color:"rgba(255,255,255,0.35)", fontSize:11, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{r.locality}</div>
-                <div style={{ color:"rgba(255,255,255,0.35)", fontFamily:"'DM Mono',monospace", fontSize:11 }}>{r.year || "—"}</div>
+                <div style={{ color:"rgba(255,255,255,0.35)", fontFamily:"'Roboto Mono',monospace", fontSize:11 }}>{r.year || "—"}</div>
                 <ImgCell hasImage={r.hasImage} count={r.imageCount} />
                 <StatusBadge status={r.status} />
               </div>
@@ -994,7 +994,7 @@ function InstDetailPage({ instCode, instMap, records, onBack }) {
                       ["Cat. No.",    r.catNum],
                     ].map(([k, v]) => (
                       <div key={k}>
-                        <div style={{ fontSize:9, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:3 }}>{k}</div>
+                        <div style={{ fontSize:9, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:3 }}>{k}</div>
                         <div style={{ fontSize:12, color:"rgba(255,255,255,0.8)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }} title={String(v)}>{v}</div>
                       </div>
                     ))}
@@ -1002,16 +1002,16 @@ function InstDetailPage({ instCode, instMap, records, onBack }) {
                   <div style={{ display:"flex", gap:10, alignItems:"center" }}>
                     {r.gbifKey && (
                       <a href={`https://www.gbif.org/occurrence/${r.gbifKey}`} target="_blank" rel="noopener noreferrer"
-                        style={{ background:"#4ade8022", border:"1px solid #4ade8044", color:"#4ade80", borderRadius:7,
-                          padding:"7px 16px", fontSize:12, fontFamily:"'DM Mono',monospace", textDecoration:"none",
+                        style={{ background:"#64b67a22", border:"1px solid #64b67a44", color:"#64b67a", borderRadius:7,
+                          padding:"7px 16px", fontSize:12, fontFamily:"'Roboto Mono',monospace", textDecoration:"none",
                           display:"inline-flex", alignItems:"center", gap:6 }}>
                         View on GBIF ↗
                       </a>
                     )}
                     {r.gbifKey && (
                       <a href={`https://www.gbif.org/species/search?q=${encodeURIComponent(r.taxon)}`} target="_blank" rel="noopener noreferrer"
-                        style={{ background:"rgba(96,165,250,0.1)", border:"1px solid rgba(96,165,250,0.3)", color:"#60a5fa", borderRadius:7,
-                          padding:"7px 16px", fontSize:12, fontFamily:"'DM Mono',monospace", textDecoration:"none",
+                        style={{ background:"rgba(96,165,250,0.1)", border:"1px solid rgba(96,165,250,0.3)", color:"#8275ab", borderRadius:7,
+                          padding:"7px 16px", fontSize:12, fontFamily:"'Roboto Mono',monospace", textDecoration:"none",
                           display:"inline-flex", alignItems:"center", gap:6 }}>
                         Search taxon on GBIF ↗
                       </a>
@@ -1019,7 +1019,7 @@ function InstDetailPage({ instCode, instMap, records, onBack }) {
                     <button type="button" onClick={() => setSelectedRecord(null)}
                       style={{ marginLeft:"auto", background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)",
                         color:"rgba(255,255,255,0.4)", borderRadius:6, padding:"7px 14px", cursor:"pointer",
-                        fontSize:11, fontFamily:"'DM Mono',monospace" }}>
+                        fontSize:11, fontFamily:"'Roboto Mono',monospace" }}>
                       Close
                     </button>
                   </div>
@@ -1029,7 +1029,7 @@ function InstDetailPage({ instCode, instMap, records, onBack }) {
           );
         })}
         {filtered.length > 500 && (
-          <div style={{ padding:"13px 20px", fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.25)", textAlign:"center", borderTop:"1px solid rgba(255,255,255,0.05)" }}>
+          <div style={{ padding:"13px 20px", fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.25)", textAlign:"center", borderTop:"1px solid rgba(255,255,255,0.05)" }}>
             Showing 500 of {fmt(filtered.length)} — use search to narrow down
           </div>
         )}
@@ -1098,29 +1098,29 @@ function InstitutionsTab({ records, scanDone }) {
         <div style={{ display:"flex", gap:4, flexWrap:"wrap" }}>
           <div style={{ display:"flex", gap:0, background:"rgba(255,255,255,0.04)", borderRadius:10, padding:4 }}>
             {[["sadc","🌍 SADC Holders"],["all","🌐 All Institutions"]].map(([id,label]) => (
-              <button type="button" key={id} onClick={() => setInstView(id)} style={{ padding:"8px 18px", borderRadius:7, border:"none", cursor:"pointer", fontFamily:"'DM Sans',sans-serif", fontSize:13, fontWeight:500, background:instView===id?"rgba(255,255,255,0.1)":"transparent", color:instView===id?"#e8eaed":"rgba(255,255,255,0.4)", transition:"all 0.15s" }}>{label}</button>
+              <button type="button" key={id} onClick={() => setInstView(id)} style={{ padding:"8px 18px", borderRadius:7, border:"none", cursor:"pointer", fontFamily:"'Roboto',sans-serif", fontSize:13, fontWeight:500, background:instView===id?"rgba(255,255,255,0.1)":"transparent", color:instView===id?"#f9fbfa":"rgba(255,255,255,0.4)", transition:"all 0.15s" }}>{label}</button>
             ))}
           </div>
           <div style={{ display:"flex", gap:0, background:"rgba(255,255,255,0.04)", borderRadius:10, padding:4 }}>
             {[["list","▤ List"],["country","🗺 By Country"]].map(([id,label]) => (
-              <button type="button" key={id} onClick={() => setGroupMode(id)} style={{ padding:"8px 18px", borderRadius:7, border:"none", cursor:"pointer", fontFamily:"'DM Sans',sans-serif", fontSize:13, fontWeight:500, background:groupMode===id?"rgba(255,255,255,0.1)":"transparent", color:groupMode===id?"#e8eaed":"rgba(255,255,255,0.4)", transition:"all 0.15s" }}>{label}</button>
+              <button type="button" key={id} onClick={() => setGroupMode(id)} style={{ padding:"8px 18px", borderRadius:7, border:"none", cursor:"pointer", fontFamily:"'Roboto',sans-serif", fontSize:13, fontWeight:500, background:groupMode===id?"rgba(255,255,255,0.1)":"transparent", color:groupMode===id?"#f9fbfa":"rgba(255,255,255,0.4)", transition:"all 0.15s" }}>{label}</button>
             ))}
           </div>
         </div>
         <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-          <span style={{ fontSize:12, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.35)" }}>Sort:</span>
+          <span style={{ fontSize:12, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.35)" }}>Sort:</span>
           {[["total","Records"],["pct","% Imaged"],["missing","Missing"],["types","Types"]].map(([val,label]) => (
-            <button type="button" key={val} onClick={() => setSortBy(val)} style={{ background:sortBy===val?"rgba(255,255,255,0.12)":"rgba(255,255,255,0.04)", border:`1px solid ${sortBy===val?"rgba(255,255,255,0.25)":"rgba(255,255,255,0.08)"}`, color:sortBy===val?"#e8eaed":"rgba(255,255,255,0.4)", borderRadius:7, padding:"6px 12px", cursor:"pointer", fontSize:12, fontFamily:"'DM Mono',monospace" }}>{label}</button>
+            <button type="button" key={val} onClick={() => setSortBy(val)} style={{ background:sortBy===val?"rgba(255,255,255,0.12)":"rgba(255,255,255,0.04)", border:`1px solid ${sortBy===val?"rgba(255,255,255,0.25)":"rgba(255,255,255,0.08)"}`, color:sortBy===val?"#f9fbfa":"rgba(255,255,255,0.4)", borderRadius:7, padding:"6px 12px", cursor:"pointer", fontSize:12, fontFamily:"'Roboto Mono',monospace" }}>{label}</button>
           ))}
         </div>
       </div>
       <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:12, marginBottom:24 }}>
-        {[["🏛️","Institutions",viewList.length,"#60a5fa"],["📋","Records",fmt(viewTotal),"rgba(255,255,255,0.7)"],["🖼️","Imaged",`${pct(viewImaged,viewTotal)}%`,"#4ade80"],["🏷️","Types",fmt(viewTypes),"#fb7185"]].map(([icon,label,val,color]) => (
+        {[["🏛️","Institutions",viewList.length,"#8275ab"],["📋","Records",fmt(viewTotal),"rgba(255,255,255,0.7)"],["🖼️","Imaged",`${pct(viewImaged,viewTotal)}%`,"#64b67a"],["🏷️","Types",fmt(viewTypes),"#e05a2b"]].map(([icon,label,val,color]) => (
           <div key={label} style={{ background:"rgba(255,255,255,0.03)", border:"1px solid rgba(255,255,255,0.08)", borderRadius:10, padding:"16px 20px", display:"flex", alignItems:"center", gap:14 }}>
             <div style={{ fontSize:24 }}>{icon}</div>
             <div>
-              <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:22, color }}>{val}</div>
-              <div style={{ fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.35)", textTransform:"uppercase", letterSpacing:"0.06em", marginTop:2 }}>{label}</div>
+              <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:22, color }}>{val}</div>
+              <div style={{ fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.35)", textTransform:"uppercase", letterSpacing:"0.06em", marginTop:2 }}>{label}</div>
             </div>
           </div>
         ))}
@@ -1159,18 +1159,18 @@ function InstitutionsTab({ records, scanDone }) {
       )}
       {sorted.length > 0 && (
         <div style={{ marginTop:24, background:"rgba(251,113,133,0.04)", border:"1px solid rgba(251,113,133,0.15)", borderRadius:12, padding:"24px" }}>
-          <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:15, color:"#fb7185", marginBottom:16 }}>📊 Coverage Gap Analysis</div>
+          <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:15, color:"#e05a2b", marginBottom:16 }}>📊 Coverage Gap Analysis</div>
           <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
             {[...sorted].sort((a,b)=>(b.total-b.withImage)-(a.total-a.withImage)).slice(0,5).map(inst => {
               const missing = inst.total - inst.withImage;
               const maxMissing = sorted.reduce((m,x)=>Math.max(m,x.total-x.withImage),0);
               return (
                 <div key={inst.code} style={{ display:"flex", alignItems:"center", gap:14 }}>
-                  <div style={{ width:60, fontFamily:"'DM Mono',monospace", fontSize:12, color:inst.color, fontWeight:700 }}>{inst.code}</div>
+                  <div style={{ width:60, fontFamily:"'Roboto Mono',monospace", fontSize:12, color:inst.color, fontWeight:700 }}>{inst.code}</div>
                   <div style={{ flex:1, background:"rgba(255,255,255,0.06)", borderRadius:99, height:10, overflow:"hidden" }}>
                     <div style={{ width:`${pct(missing,maxMissing)}%`, height:"100%", background:`linear-gradient(90deg,${inst.color}88,${inst.color})`, borderRadius:99, transition:"width 0.5s ease" }} />
                   </div>
-                  <div style={{ width:130, textAlign:"right", fontSize:12, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.4)" }}>{fmt(missing)} unimaged · {pct(inst.withImage,inst.total)}% done</div>
+                  <div style={{ width:130, textAlign:"right", fontSize:12, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.4)" }}>{fmt(missing)} unimaged · {pct(inst.withImage,inst.total)}% done</div>
                 </div>
               );
             })}
@@ -1354,7 +1354,7 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
       const s = displayStats[name] || { total:0, withImage:0 };
       if (!s.total) return "rgba(255,255,255,0.1)";
       const unimaged = 1 - (s.withImage / s.total);
-      if (unimaged > 0.85) return "#fb7185";
+      if (unimaged > 0.85) return "#e05a2b";
     }
     return selectedProv === name ? "#fff" : "rgba(255,255,255,0.2)";
   };
@@ -1469,7 +1469,7 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
               Records: <strong>${s.total.toLocaleString()}</strong><br/>
               Imaged: <strong>${s.withImage.toLocaleString()} (${s.total>0?((s.withImage/s.total)*100).toFixed(1):0}%)</strong><br/>
               Species potential: <strong>~${(potential).toLocaleString()}</strong><br/>
-              Collection gap: <strong style="color:${gap<0.4?"#fb7185":gap<0.7?"#f59e0b":"#4ade80"}">${gap<0.4?"HIGH":gap<0.7?"MEDIUM":"LOW"}</strong>
+              Collection gap: <strong style="color:${gap<0.4?"#e05a2b":gap<0.7?"#f19b41":"#64b67a"}">${gap<0.4?"HIGH":gap<0.7?"MEDIUM":"LOW"}</strong>
             </div>`,
             { sticky:true, opacity:0.97 }
           );
@@ -1534,10 +1534,10 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
   }, [selectedProv, filteredRecords, provinceStats]);
 
   const modeButtons = [
-    { id:"total",    label:"# Records",   color:"#4ade80", desc:"Total specimen records per province" },
-    { id:"coverage", label:"% Imaged",    color:"#60a5fa", desc:"Proportion with digital images" },
-    { id:"gap",      label:"Collection Gap", color:"#f59e0b", desc:"Records vs biodiversity potential" },
-    { id:"urgency",  label:"Urgency",     color:"#fb7185", desc:"Low imaging + high gap = highest urgency" },
+    { id:"total",    label:"# Records",   color:"#64b67a", desc:"Total specimen records per province" },
+    { id:"coverage", label:"% Imaged",    color:"#8275ab", desc:"Proportion with digital images" },
+    { id:"gap",      label:"Collection Gap", color:"#f19b41", desc:"Records vs biodiversity potential" },
+    { id:"urgency",  label:"Urgency",     color:"#e05a2b", desc:"Low imaging + high gap = highest urgency" },
   ];
 
   const totalRecords = SA_PROVINCES.reduce((s,p)=>(s + (displayStats[p]?.total||0)),0);
@@ -1548,7 +1548,7 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
       {/* ── Header + mode controls ── */}
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", flexWrap:"wrap", gap:12 }}>
         <div>
-          <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:22, letterSpacing:"-0.5px" }}>
+          <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:800, fontSize:22, letterSpacing:"-0.5px" }}>
             Provincial Collection Atlas
           </div>
           <div style={{ fontSize:13, color:"rgba(255,255,255,0.4)", marginTop:4 }}>
@@ -1560,7 +1560,7 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
             <button type="button" key={id} onClick={() => setMapMode(id)}
               title={modeButtons.find(m=>m.id===id)?.desc}
               style={{ padding:"7px 14px", borderRadius:8, border:`1px solid ${mapMode===id?color+"66":"rgba(255,255,255,0.1)"}`,
-                cursor:"pointer", fontFamily:"'DM Mono',monospace", fontSize:11,
+                cursor:"pointer", fontFamily:"'Roboto Mono',monospace", fontSize:11,
                 background: mapMode===id ? color+"22" : "rgba(255,255,255,0.03)",
                 color: mapMode===id ? color : "rgba(255,255,255,0.45)", transition:"all 0.15s" }}>
               {label}
@@ -1571,15 +1571,15 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
         {/* Kingdom filter */}
         {kingdoms.length > 0 && (
           <div style={{ display:"flex", gap:6, flexWrap:"wrap", alignItems:"center" }}>
-            <span style={{ fontSize:10, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.25)", textTransform:"uppercase", letterSpacing:"0.08em", marginRight:2 }}>Kingdom</span>
+            <span style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.25)", textTransform:"uppercase", letterSpacing:"0.08em", marginRight:2 }}>Kingdom</span>
             {["all", ...kingdoms].map(k => {
-              const KCOL = { Plantae:"#4ade80", Animalia:"#60a5fa", Fungi:"#f59e0b", Chromista:"#e879f9", Bacteria:"#fb7185", Archaea:"#fb7185" };
+              const KCOL = { Plantae:"#64b67a", Animalia:"#8275ab", Fungi:"#f19b41", Chromista:"#8275ab", Bacteria:"#e05a2b", Archaea:"#e05a2b" };
               const col = KCOL[k] || "#94a3b8";
               const active = filterKingdom === k;
               return (
                 <button type="button" key={k} onClick={() => { setFilterKingdom(k); setSelectedProv(null); }}
                   style={{ padding:"4px 12px", borderRadius:20, border:`1px solid ${active ? col+"88" : "rgba(255,255,255,0.1)"}`,
-                    cursor:"pointer", fontFamily:"'DM Mono',monospace", fontSize:10,
+                    cursor:"pointer", fontFamily:"'Roboto Mono',monospace", fontSize:10,
                     background: active ? col+"22" : "rgba(255,255,255,0.03)",
                     color: active ? col : "rgba(255,255,255,0.4)", transition:"all 0.15s" }}>
                   {k === "all" ? "All" : k}
@@ -1595,20 +1595,20 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
 
         {/* Map */}
         <div style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.08)", borderRadius:14, overflow:"hidden" }}>
-          <div ref={mapFailed ? null : mapDiv} style={{ width:"100%", height:480, background:"#0d1117" }}>
+          <div ref={mapFailed ? null : mapDiv} style={{ width:"100%", height:480, background:"#0d1a12" }}>
             {mapFailed
               ? <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", height:"100%", gap:10, color:"rgba(255,255,255,0.3)", fontSize:13, padding:32, textAlign:"center" }}>
                   <div style={{ fontSize:36 }}>🗺️</div>
-                  <div style={{ color:"rgba(255,255,255,0.5)", fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:15 }}>Interactive map unavailable</div>
-                  <div style={{ fontSize:12, color:"rgba(255,255,255,0.25)", fontFamily:"'DM Mono',monospace", maxWidth:280, lineHeight:1.8 }}>
+                  <div style={{ color:"rgba(255,255,255,0.5)", fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:15 }}>Interactive map unavailable</div>
+                  <div style={{ fontSize:12, color:"rgba(255,255,255,0.25)", fontFamily:"'Roboto Mono',monospace", maxWidth:280, lineHeight:1.8 }}>
                     The Leaflet map library could not be loaded.<br/>All province data and charts below are still fully functional.
                   </div>
                 </div>
               : geoFailed
               ? <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", height:"100%", gap:10, fontSize:13, padding:32, textAlign:"center" }}>
                   <div style={{ fontSize:36 }}>🗺️</div>
-                  <div style={{ color:"rgba(255,255,255,0.5)", fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:15 }}>Province boundaries unavailable</div>
-                  <div style={{ fontSize:12, color:"rgba(255,255,255,0.25)", fontFamily:"'DM Mono',monospace", maxWidth:300, lineHeight:1.8 }}>
+                  <div style={{ color:"rgba(255,255,255,0.5)", fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:15 }}>Province boundaries unavailable</div>
+                  <div style={{ fontSize:12, color:"rgba(255,255,255,0.25)", fontFamily:"'Roboto Mono',monospace", maxWidth:300, lineHeight:1.8 }}>
                     Could not load province boundary data.<br/>All charts and statistics below are still fully functional.
                   </div>
                 </div>
@@ -1618,20 +1618,20 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
 
           {/* Legend */}
           <div style={{ padding:"12px 20px", display:"flex", alignItems:"center", gap:12, borderTop:"1px solid rgba(255,255,255,0.06)" }}>
-            <span style={{ fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)" }}>
+            <span style={{ fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)" }}>
               {mapMode === "gap" ? "Under-collected" : mapMode === "urgency" ? "Low urgency" : "Low"}
             </span>
             <div style={{ flex:1, height:6, borderRadius:99, background:
               mapMode==="total"    ? "linear-gradient(90deg,rgba(74,222,128,0.15),rgba(74,222,128,0.9))" :
               mapMode==="coverage" ? "linear-gradient(90deg,rgba(96,165,250,0.15),rgba(96,165,250,0.9))" :
-              mapMode==="gap"      ? "linear-gradient(90deg,#fb7185,#f59e0b,#4ade80)" :
+              mapMode==="gap"      ? "linear-gradient(90deg,#e05a2b,#f19b41,#64b67a)" :
                                      "linear-gradient(90deg,rgba(74,200,74,0.4),rgba(251,113,74,0.9))"
             }} />
-            <span style={{ fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)" }}>
+            <span style={{ fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)" }}>
               {mapMode === "gap" ? "Well-collected" : mapMode === "urgency" ? "High urgency" : "High"}
             </span>
             {mapMode === "urgency" && (
-              <span style={{ fontSize:10, fontFamily:"'DM Mono',monospace", color:"#fb7185", marginLeft:8 }}>
+              <span style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"#e05a2b", marginLeft:8 }}>
                 ● red outline = &gt;85% unimaged
               </span>
             )}
@@ -1643,8 +1643,8 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
           <div style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:14, padding:"20px", overflow:"auto" }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:16 }}>
               <div>
-                <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:17 }}>{selectedProv}</div>
-                <div style={{ fontSize:11, color:"rgba(255,255,255,0.35)", fontFamily:"'DM Mono',monospace", marginTop:2 }}>
+                <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:800, fontSize:17 }}>{selectedProv}</div>
+                <div style={{ fontSize:11, color:"rgba(255,255,255,0.35)", fontFamily:"'Roboto Mono',monospace", marginTop:2 }}>
                   {drillData.dominantKingdom ? `Dominant: ${drillData.dominantKingdom[0]}` : ""}
                 </div>
               </div>
@@ -1655,32 +1655,32 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
             {/* Key stats */}
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:16 }}>
               {[
-                { label:"Total Records",  val:fmt(drillData.s.total),                         color:"#60a5fa" },
-                { label:"Imaged",         val:`${drillData.s.total>0?((drillData.s.withImage/drillData.s.total)*100).toFixed(1):0}%`, color:"#4ade80" },
-                { label:"Sp. Potential",  val:`~${(PROVINCE_POTENTIAL[selectedProv]||"—").toLocaleString()}`, color:"#f59e0b" },
+                { label:"Total Records",  val:fmt(drillData.s.total),                         color:"#8275ab" },
+                { label:"Imaged",         val:`${drillData.s.total>0?((drillData.s.withImage/drillData.s.total)*100).toFixed(1):0}%`, color:"#64b67a" },
+                { label:"Sp. Potential",  val:`~${(PROVINCE_POTENTIAL[selectedProv]||"—").toLocaleString()}`, color:"#f19b41" },
                 { label:"Gap Level",      val:gapScore(selectedProv)<0.4?"HIGH":gapScore(selectedProv)<0.7?"MEDIUM":"LOW",
-                  color:gapScore(selectedProv)<0.4?"#fb7185":gapScore(selectedProv)<0.7?"#f59e0b":"#4ade80" },
-                { label:"Institutions",   val:drillData.s.institutions.size,                  color:"#a78bfa" },
-                { label:"Collectors",     val:fmt(drillData.s.collectors.size),               color:"#e879f9" },
+                  color:gapScore(selectedProv)<0.4?"#e05a2b":gapScore(selectedProv)<0.7?"#f19b41":"#64b67a" },
+                { label:"Institutions",   val:drillData.s.institutions.size,                  color:"#8275ab" },
+                { label:"Collectors",     val:fmt(drillData.s.collectors.size),               color:"#8275ab" },
               ].map(({ label, val, color }) => (
                 <div key={label} style={{ background:"rgba(255,255,255,0.04)", borderRadius:8, padding:"10px 12px" }}>
-                  <div style={{ fontSize:18, fontWeight:800, color, fontFamily:"'Syne',sans-serif" }}>{val}</div>
-                  <div style={{ fontSize:10, color:"rgba(255,255,255,0.35)", fontFamily:"'DM Mono',monospace", textTransform:"uppercase", marginTop:2 }}>{label}</div>
+                  <div style={{ fontSize:18, fontWeight:800, color, fontFamily:"'Roboto',sans-serif" }}>{val}</div>
+                  <div style={{ fontSize:10, color:"rgba(255,255,255,0.35)", fontFamily:"'Roboto Mono',monospace", textTransform:"uppercase", marginTop:2 }}>{label}</div>
                 </div>
               ))}
             </div>
 
             {/* Top families */}
             <div style={{ marginBottom:8 }}>
-              <div style={{ fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.35)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:8 }}>Top Families</div>
+              <div style={{ fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.35)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:8 }}>Top Families</div>
               {drillData.topFamilies.map(([fam, count], i) => {
                 const maxFam = drillData.topFamilies[0]?.[1] || 1;
                 return (
                   <div key={fam} style={{ display:"flex", alignItems:"center", gap:12, marginBottom:7 }}>
-                    <div style={{ width:14, fontSize:10, color:"rgba(255,255,255,0.25)", fontFamily:"'DM Mono',monospace", textAlign:"right" }}>{i+1}</div>
+                    <div style={{ width:14, fontSize:10, color:"rgba(255,255,255,0.25)", fontFamily:"'Roboto Mono',monospace", textAlign:"right" }}>{i+1}</div>
                     <div style={{ flex:1, fontSize:12, fontStyle:"italic", color:"rgba(255,255,255,0.8)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{fam}</div>
-                    <div style={{ width:80, flexShrink:0 }}><Bar value={count} max={maxFam} color="#4ade8066" height={6} /></div>
-                    <div style={{ width:40, fontSize:10, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.35)", textAlign:"right" }}>{fmt(count)}</div>
+                    <div style={{ width:80, flexShrink:0 }}><Bar value={count} max={maxFam} color="#64b67a66" height={6} /></div>
+                    <div style={{ width:40, fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.35)", textAlign:"right" }}>{fmt(count)}</div>
                   </div>
                 );
               })}
@@ -1693,18 +1693,18 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
       {decades.length > 0 && (
         <div style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.08)", borderRadius:12, padding:"16px 20px" }}>
           <div style={{ display:"flex", alignItems:"center", gap:16, marginBottom:12 }}>
-            <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:13 }}>Collection History</div>
-            <div style={{ fontSize:11, color:"rgba(255,255,255,0.35)", fontFamily:"'DM Mono',monospace" }}>
+            <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:13 }}>Collection History</div>
+            <div style={{ fontSize:11, color:"rgba(255,255,255,0.35)", fontFamily:"'Roboto Mono',monospace" }}>
               Watch how specimen collection spread across provinces over time
             </div>
             <div style={{ marginLeft:"auto", display:"flex", gap:8, alignItems:"center" }}>
               <button type="button" onClick={() => { setDecade(null); setPlaying(false); }}
-                style={{ padding:"5px 12px", borderRadius:6, border:"1px solid rgba(255,255,255,0.1)", background:"rgba(255,255,255,0.04)", color:"rgba(255,255,255,0.5)", cursor:"pointer", fontFamily:"'DM Mono',monospace", fontSize:11 }}>
+                style={{ padding:"5px 12px", borderRadius:6, border:"1px solid rgba(255,255,255,0.1)", background:"rgba(255,255,255,0.04)", color:"rgba(255,255,255,0.5)", cursor:"pointer", fontFamily:"'Roboto Mono',monospace", fontSize:11 }}>
                 All time
               </button>
               <button type="button" onClick={() => setPlaying(p => !p)}
-                style={{ padding:"5px 16px", borderRadius:6, border:"none", background: playing ? "#fb718533" : "#a78bfa33",
-                  color: playing ? "#fb7185" : "#a78bfa", cursor:"pointer", fontFamily:"'DM Mono',monospace", fontSize:12, fontWeight:700 }}>
+                style={{ padding:"5px 16px", borderRadius:6, border:"none", background: playing ? "#e05a2b33" : "#8275ab33",
+                  color: playing ? "#e05a2b" : "#8275ab", cursor:"pointer", fontFamily:"'Roboto Mono',monospace", fontSize:12, fontWeight:700 }}>
                 {playing ? "⏹ Stop" : "▶ Play"}
               </button>
             </div>
@@ -1718,15 +1718,15 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
               return (
                 <button type="button" key={d} onClick={() => { setDecade(isActive ? null : d); setPlaying(false); }}
                   style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:3, padding:"6px 10px", borderRadius:6,
-                    border:`1px solid ${isActive?"#f59e0b66":"rgba(255,255,255,0.08)"}`,
-                    background: isActive ? "#f59e0b22" : "rgba(255,255,255,0.02)",
+                    border:`1px solid ${isActive?"#f19b4166":"rgba(255,255,255,0.08)"}`,
+                    background: isActive ? "#f19b4122" : "rgba(255,255,255,0.02)",
                     cursor:"pointer", minWidth:52 }}>
                   <div style={{ height:24, width:"100%", display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
                     <div style={{ width:14, borderRadius:"2px 2px 0 0",
                       height:`${Math.max(2,(totalForDecade/maxDecadeTotal)*22)}px`,
-                      background: isActive ? "#f59e0b" : "rgba(167,139,250,0.4)" }} />
+                      background: isActive ? "#f19b41" : "rgba(167,139,250,0.4)" }} />
                   </div>
-                  <div style={{ fontSize:10, fontFamily:"'DM Mono',monospace", color: isActive ? "#f59e0b" : "rgba(255,255,255,0.35)" }}>{d}s</div>
+                  <div style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color: isActive ? "#f19b41" : "rgba(255,255,255,0.35)" }}>{d}s</div>
                 </button>
               );
             })}
@@ -1737,10 +1737,10 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
       {/* ── Collection Timeline (province drill-down) ── */}
       {selectedProv && drillData && drillData.decadeData.length > 0 && (
         <div style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.08)", borderRadius:12, padding:"20px 24px" }}>
-          <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:14, marginBottom:4 }}>
+          <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:14, marginBottom:4 }}>
             Collection Timeline — {selectedProv}
           </div>
-          <div style={{ fontSize:11, color:"rgba(255,255,255,0.3)", fontFamily:"'DM Mono',monospace", marginBottom:16 }}>
+          <div style={{ fontSize:11, color:"rgba(255,255,255,0.3)", fontFamily:"'Roboto Mono',monospace", marginBottom:16 }}>
             Specimens collected per decade · highlighted bar = active decade filter
           </div>
           <div style={{ display:"flex", alignItems:"flex-end", gap:4, height:80 }}>
@@ -1748,13 +1748,13 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
               const maxC = Math.max(1, ...drillData.decadeData.map(d => d.count));
               return drillData.decadeData.map(({ decade: d, count }) => (
                 <div key={d} style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"flex-end", gap:0 }}>
-                  <div style={{ fontSize:9, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)", marginBottom:3 }}>
+                  <div style={{ fontSize:9, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)", marginBottom:3 }}>
                     {count > 0 ? count.toLocaleString() : ""}
                   </div>
                   <div style={{
                     width:"100%",
                     height:`${Math.max(3,(count/maxC)*64)}px`,
-                    background: decade !== null && d === decade+"s" ? "#f59e0b" : "#a78bfa66",
+                    background: decade !== null && d === decade+"s" ? "#f19b41" : "#8275ab66",
                     borderRadius:"3px 3px 0 0",
                     transition:"background 0.2s"
                   }} />
@@ -1765,7 +1765,7 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
           {/* X-axis labels */}
           <div style={{ display:"flex", gap:4, marginTop:6, borderTop:"1px solid rgba(255,255,255,0.06)", paddingTop:6 }}>
             {drillData.decadeData.map(({ decade: d }) => (
-              <div key={d} style={{ flex:1, fontSize:9, color:"rgba(255,255,255,0.35)", fontFamily:"'DM Mono',monospace", textAlign:"center" }}>
+              <div key={d} style={{ flex:1, fontSize:9, color:"rgba(255,255,255,0.35)", fontFamily:"'Roboto Mono',monospace", textAlign:"center" }}>
                 {d.replace("s","")}
               </div>
             ))}
@@ -1775,7 +1775,7 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
 
       {/* ── Province comparison table ── */}
       <div style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.08)", borderRadius:12, padding:"20px 24px" }}>
-        <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:14, marginBottom:16 }}>Province Comparison</div>
+        <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:14, marginBottom:16 }}>Province Comparison</div>
         <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))", gap:10 }}>
           {SA_PROVINCES.map(p => {
             const s = displayStats[p] || { total:0, withImage:0 };
@@ -1790,48 +1790,48 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
                   border:`1px solid ${selectedProv===p?"rgba(167,139,250,0.3)":"rgba(255,255,255,0.07)"}`,
                   transition:"all 0.15s" }}>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:8 }}>
-                  <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:13 }}>{p}</div>
-                  <div style={{ fontSize:10, fontFamily:"'DM Mono',monospace", padding:"2px 7px", borderRadius:99,
-                    background: urgency>0.6?"#fb718522":urgency>0.35?"#f59e0b22":"#4ade8022",
-                    color: urgency>0.6?"#fb7185":urgency>0.35?"#f59e0b":"#4ade80",
-                    border: `1px solid ${urgency>0.6?"#fb718544":urgency>0.35?"#f59e0b44":"#4ade8044"}` }}>
+                  <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:13 }}>{p}</div>
+                  <div style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", padding:"2px 7px", borderRadius:99,
+                    background: urgency>0.6?"#e05a2b22":urgency>0.35?"#f19b4122":"#64b67a22",
+                    color: urgency>0.6?"#e05a2b":urgency>0.35?"#f19b41":"#64b67a",
+                    border: `1px solid ${urgency>0.6?"#e05a2b44":urgency>0.35?"#f19b4144":"#64b67a44"}` }}>
                     {urgency>0.6?"HIGH":urgency>0.35?"MED":"LOW"} urgency
                   </div>
                 </div>
                 <div style={{ display:"flex", gap:16, marginBottom:6 }}>
-                  <div style={{ fontSize:18, fontWeight:800, color:"#60a5fa", fontFamily:"'Syne',sans-serif" }}>{fmt(s.total)}</div>
-                  <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", alignSelf:"flex-end", marginBottom:2, fontFamily:"'DM Mono',monospace" }}>records</div>
+                  <div style={{ fontSize:18, fontWeight:800, color:"#8275ab", fontFamily:"'Roboto',sans-serif" }}>{fmt(s.total)}</div>
+                  <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", alignSelf:"flex-end", marginBottom:2, fontFamily:"'Roboto Mono',monospace" }}>records</div>
                 </div>
                 {/* Imaging bar */}
                 <div style={{ marginBottom:4 }}>
                   <div style={{ display:"flex", justifyContent:"space-between", marginBottom:3 }}>
-                    <span style={{ fontSize:10, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)" }}>Imaged</span>
-                    <span style={{ fontSize:10, fontFamily:"'DM Mono',monospace", color:"#4ade80" }}>{imgPct.toFixed(1)}%</span>
+                    <span style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)" }}>Imaged</span>
+                    <span style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"#64b67a" }}>{imgPct.toFixed(1)}%</span>
                   </div>
                   <div style={{ height:4, borderRadius:99, background:"rgba(255,255,255,0.06)", overflow:"hidden" }}>
-                    <div style={{ width:`${imgPct}%`, height:"100%", background:"linear-gradient(90deg,#4ade80,#60a5fa)", borderRadius:99, transition:"width 0.5s" }} />
+                    <div style={{ width:`${imgPct}%`, height:"100%", background:"linear-gradient(90deg,#64b67a,#8275ab)", borderRadius:99, transition:"width 0.5s" }} />
                   </div>
                 </div>
                 {/* Gap bar */}
                 <div style={{ marginBottom:10 }}>
                   <div style={{ display:"flex", justifyContent:"space-between", marginBottom:3 }}>
-                    <span style={{ fontSize:10, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)" }}>Collection coverage vs potential</span>
-                    <span style={{ fontSize:10, fontFamily:"'DM Mono',monospace", color: gap<0.4?"#fb7185":gap<0.7?"#f59e0b":"#4ade80" }}>{(gap*100).toFixed(0)}%</span>
+                    <span style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)" }}>Collection coverage vs potential</span>
+                    <span style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color: gap<0.4?"#e05a2b":gap<0.7?"#f19b41":"#64b67a" }}>{(gap*100).toFixed(0)}%</span>
                   </div>
                   <div style={{ height:4, borderRadius:99, background:"rgba(255,255,255,0.06)", overflow:"hidden" }}>
                     <div style={{ width:`${gap*100}%`, height:"100%",
-                      background: gap<0.4?"linear-gradient(90deg,#fb7185,#f59e0b)":"linear-gradient(90deg,#f59e0b,#4ade80)",
+                      background: gap<0.4?"linear-gradient(90deg,#e05a2b,#f19b41)":"linear-gradient(90deg,#f19b41,#64b67a)",
                       borderRadius:99, transition:"width 0.5s" }} />
                   </div>
                 </div>
                 {/* Holding institutions */}
                 {topInst.length > 0 && (
                   <div style={{ borderTop:"1px solid rgba(255,255,255,0.06)", paddingTop:8 }}>
-                    <div style={{ fontSize:9, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.2)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:5 }}>Top Institutions</div>
+                    <div style={{ fontSize:9, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.2)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:5 }}>Top Institutions</div>
                     {topInst.map(([inst, count]) => (
                       <div key={inst} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:3 }}>
-                        <span style={{ fontSize:10, fontFamily:"'DM Mono',monospace", color:"#a78bfa", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", maxWidth:"70%" }}>{inst}</span>
-                        <span style={{ fontSize:10, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)", flexShrink:0 }}>{fmt(count)}</span>
+                        <span style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"#8275ab", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", maxWidth:"70%" }}>{inst}</span>
+                        <span style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)", flexShrink:0 }}>{fmt(count)}</span>
                       </div>
                     ))}
                   </div>
@@ -1867,15 +1867,15 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
           <div style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.08)", borderRadius:12, padding:"20px 24px" }}>
             <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:14 }}>
               <div>
-                <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:14 }}>Annual Collection Trend</div>
-                <div style={{ fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)", marginTop:3 }}>
+                <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:14 }}>Annual Collection Trend</div>
+                <div style={{ fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)", marginTop:3 }}>
                   {selectedProv ? `Filtered to ${selectedProv} · click card again to show all` : "All provinces · click a province card to filter"}
                   {filterKingdom !== "all" ? ` · ${filterKingdom} only` : ""}
                 </div>
               </div>
               {selectedProv && (
                 <button type="button" onClick={() => setSelectedProv(null)}
-                  style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", color:"rgba(255,255,255,0.4)", borderRadius:6, padding:"4px 12px", cursor:"pointer", fontSize:11, fontFamily:"'DM Mono',monospace" }}>
+                  style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", color:"rgba(255,255,255,0.4)", borderRadius:6, padding:"4px 12px", cursor:"pointer", fontSize:11, fontFamily:"'Roboto Mono',monospace" }}>
                   Clear filter
                 </button>
               )}
@@ -1898,8 +1898,8 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
                 const iHt = (d.withImage/maxTotal)*iH;
                 return (
                   <g key={d.year}>
-                    <rect x={x} y={pT+iH-tH}  width={bw} height={tH}  fill="#4ade80" opacity={0.15} rx={1}/>
-                    <rect x={x} y={pT+iH-iHt} width={bw} height={iHt} fill="#4ade80" opacity={0.85} rx={1}/>
+                    <rect x={x} y={pT+iH-tH}  width={bw} height={tH}  fill="#64b67a" opacity={0.15} rx={1}/>
+                    <rect x={x} y={pT+iH-iHt} width={bw} height={iHt} fill="#64b67a" opacity={0.85} rx={1}/>
                   </g>
                 );
               })}
@@ -1910,7 +1910,7 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
                     const y = pT + iH - (d.pct/100)*iH;
                     return `${x},${y}`;
                   }).join(" ")}
-                  fill="none" stroke="#a78bfa" strokeWidth={1.5} strokeLinejoin="round" opacity={0.9}/>
+                  fill="none" stroke="#8275ab" strokeWidth={1.5} strokeLinejoin="round" opacity={0.9}/>
               )}
               {annualData.filter((_,i) => i % Math.max(1,Math.floor(annualData.length/10))===0).map(d => {
                 const idx = annualData.indexOf(d);
@@ -1919,24 +1919,24 @@ function ProvinceTab({ records, scanDone, mapVisitCount }) {
               })}
             </svg>
             <div style={{ display:"flex", gap:8, marginTop:2, flexWrap:"wrap" }}>
-              <div style={{ display:"flex", alignItems:"center", gap:5, fontSize:10, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)" }}>
-                <div style={{ width:12, height:8, background:"#4ade80", opacity:0.85, borderRadius:1 }}/> Imaged
+              <div style={{ display:"flex", alignItems:"center", gap:5, fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)" }}>
+                <div style={{ width:12, height:8, background:"#64b67a", opacity:0.85, borderRadius:1 }}/> Imaged
               </div>
-              <div style={{ display:"flex", alignItems:"center", gap:5, fontSize:10, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)" }}>
-                <div style={{ width:12, height:8, background:"#4ade80", opacity:0.15, borderRadius:1 }}/> Total
+              <div style={{ display:"flex", alignItems:"center", gap:5, fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)" }}>
+                <div style={{ width:12, height:8, background:"#64b67a", opacity:0.15, borderRadius:1 }}/> Total
               </div>
-              <div style={{ display:"flex", alignItems:"center", gap:5, fontSize:10, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)" }}>
-                <div style={{ width:20, height:2, background:"#a78bfa", borderRadius:1 }}/> % imaged
+              <div style={{ display:"flex", alignItems:"center", gap:5, fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)" }}>
+                <div style={{ width:20, height:2, background:"#8275ab", borderRadius:1 }}/> % imaged
               </div>
               <div style={{ marginLeft:"auto", display:"flex", gap:12 }}>
                 {[
-                  ["📦 Peak year", peakYear?.year, `${fmt(peakYear?.total)} records`, "#4ade80"],
-                  ["✨ Best coverage", bestCov?.year, `${bestCov?.pct.toFixed(1)}% imaged`, "#a78bfa"],
+                  ["📦 Peak year", peakYear?.year, `${fmt(peakYear?.total)} records`, "#64b67a"],
+                  ["✨ Best coverage", bestCov?.year, `${bestCov?.pct.toFixed(1)}% imaged`, "#8275ab"],
                 ].map(([title, year, sub, col]) => year ? (
                   <div key={title} style={{ textAlign:"right" }}>
-                    <div style={{ fontSize:9, color:"rgba(255,255,255,0.3)", fontFamily:"'DM Mono',monospace" }}>{title}</div>
-                    <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:18, color:col, lineHeight:1 }}>{year}</div>
-                    <div style={{ fontSize:9, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.25)" }}>{sub}</div>
+                    <div style={{ fontSize:9, color:"rgba(255,255,255,0.3)", fontFamily:"'Roboto Mono',monospace" }}>{title}</div>
+                    <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:800, fontSize:18, color:col, lineHeight:1 }}>{year}</div>
+                    <div style={{ fontSize:9, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.25)" }}>{sub}</div>
                   </div>
                 ) : null)}
               </div>
@@ -1962,10 +1962,10 @@ function priorityScore(inst) {
 }
 
 function urgencyBand(score) {
-  if (score >= 75) return { label:"Critical", color:"#fb7185" };
-  if (score >= 50) return { label:"High",     color:"#f59e0b" };
-  if (score >= 25) return { label:"Medium",   color:"#60a5fa" };
-  return                   { label:"Low",     color:"#4ade80" };
+  if (score >= 75) return { label:"Critical", color:"#e05a2b" };
+  if (score >= 50) return { label:"High",     color:"#f19b41" };
+  if (score >= 25) return { label:"Medium",   color:"#8275ab" };
+  return                   { label:"Low",     color:"#64b67a" };
 }
 
 function PriorityTab({ records, scanDone }) {
@@ -2007,39 +2007,39 @@ function PriorityTab({ records, scanDone }) {
       {/* Summary banner */}
       <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:16, marginBottom:28 }}>
         {[
-          ["Institutions", fmt(insts.length), "#e8eaed"],
-          ["Critical",     fmt(topCritical),  "#fb7185"],
-          ["High",         fmt(topHigh),      "#f59e0b"],
-          ["Unimaged total", fmt(insts.reduce((s,i)=>s+(i.total-i.withImage),0)), "#60a5fa"],
+          ["Institutions", fmt(insts.length), "#f9fbfa"],
+          ["Critical",     fmt(topCritical),  "#e05a2b"],
+          ["High",         fmt(topHigh),      "#f19b41"],
+          ["Unimaged total", fmt(insts.reduce((s,i)=>s+(i.total-i.withImage),0)), "#8275ab"],
         ].map(([label,val,col]) => (
           <div key={label} style={{ background:"rgba(255,255,255,0.03)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:12, padding:"18px 20px" }}>
-            <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:26, color:col }}>{val}</div>
-            <div style={{ fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.35)", marginTop:4, textTransform:"uppercase", letterSpacing:"0.06em" }}>{label}</div>
+            <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:26, color:col }}>{val}</div>
+            <div style={{ fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.35)", marginTop:4, textTransform:"uppercase", letterSpacing:"0.06em" }}>{label}</div>
           </div>
         ))}
       </div>
 
       {/* Controls */}
       <div style={{ display:"flex", gap:10, marginBottom:18, alignItems:"center", flexWrap:"wrap" }}>
-        <div style={{ fontSize:12, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.4)" }}>Sort by:</div>
+        <div style={{ fontSize:12, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.4)" }}>Sort by:</div>
         {[["score","Priority Score"],["total","Collection Size"],["unimaged","Unimaged Count"],["types","Type Specimens"]].map(([k,l]) => (
           <button type="button" key={k} onClick={() => setSortKey(k)}
-            style={{ background:sortKey===k?"rgba(167,139,250,0.15)":"rgba(255,255,255,0.04)", border:`1px solid ${sortKey===k?"rgba(167,139,250,0.4)":"rgba(255,255,255,0.08)"}`, color:sortKey===k?"#a78bfa":"rgba(255,255,255,0.45)", borderRadius:7, padding:"6px 14px", cursor:"pointer", fontSize:12, fontFamily:"'DM Mono',monospace" }}>{l}</button>
+            style={{ background:sortKey===k?"rgba(167,139,250,0.15)":"rgba(255,255,255,0.04)", border:`1px solid ${sortKey===k?"rgba(167,139,250,0.4)":"rgba(255,255,255,0.08)"}`, color:sortKey===k?"#8275ab":"rgba(255,255,255,0.45)", borderRadius:7, padding:"6px 14px", cursor:"pointer", fontSize:12, fontFamily:"'Roboto Mono',monospace" }}>{l}</button>
         ))}
         <button type="button" onClick={() => setOnlySADC(v => !v)}
-          style={{ marginLeft:"auto", background:onlySADC?"rgba(74,222,128,0.1)":"rgba(255,255,255,0.04)", border:`1px solid ${onlySADC?"rgba(74,222,128,0.3)":"rgba(255,255,255,0.08)"}`, color:onlySADC?"#4ade80":"rgba(255,255,255,0.4)", borderRadius:7, padding:"6px 14px", cursor:"pointer", fontSize:12, fontFamily:"'DM Mono',monospace" }}>
+          style={{ marginLeft:"auto", background:onlySADC?"rgba(74,222,128,0.1)":"rgba(255,255,255,0.04)", border:`1px solid ${onlySADC?"rgba(74,222,128,0.3)":"rgba(255,255,255,0.08)"}`, color:onlySADC?"#64b67a":"rgba(255,255,255,0.4)", borderRadius:7, padding:"6px 14px", cursor:"pointer", fontSize:12, fontFamily:"'Roboto Mono',monospace" }}>
           {onlySADC ? "● SADC Only" : "○ All Institutions"}
         </button>
       </div>
 
       {/* Score explanation */}
-      <div style={{ background:"rgba(167,139,250,0.05)", border:"1px solid rgba(167,139,250,0.15)", borderRadius:10, padding:"12px 18px", marginBottom:20, fontSize:12, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.4)", lineHeight:1.8 }}>
-        Score = <span style={{ color:"#fb7185" }}>% unimaged × 45</span> + <span style={{ color:"#f59e0b" }}>type backlog × 30</span> + <span style={{ color:"#60a5fa" }}>collection size × 15</span> + <span style={{ color:"#4ade80" }}>missing coords × 10</span>
+      <div style={{ background:"rgba(167,139,250,0.05)", border:"1px solid rgba(167,139,250,0.15)", borderRadius:10, padding:"12px 18px", marginBottom:20, fontSize:12, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.4)", lineHeight:1.8 }}>
+        Score = <span style={{ color:"#e05a2b" }}>% unimaged × 45</span> + <span style={{ color:"#f19b41" }}>type backlog × 30</span> + <span style={{ color:"#8275ab" }}>collection size × 15</span> + <span style={{ color:"#64b67a" }}>missing coords × 10</span>
       </div>
 
       {/* Table */}
       <div style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:12, overflow:"hidden" }}>
-        <div style={{ display:"grid", gridTemplateColumns:"2rem 1.8fr 1fr 1fr 1fr 1fr 1.2fr 1.4fr", padding:"10px 20px", borderBottom:"1px solid rgba(255,255,255,0.07)", fontSize:10, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)", textTransform:"uppercase", letterSpacing:"0.07em" }}>
+        <div style={{ display:"grid", gridTemplateColumns:"2rem 1.8fr 1fr 1fr 1fr 1fr 1.2fr 1.4fr", padding:"10px 20px", borderBottom:"1px solid rgba(255,255,255,0.07)", fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)", textTransform:"uppercase", letterSpacing:"0.07em" }}>
           {["#","Institution","Total","Unimaged","Types","No Coords","Coverage","Priority"].map(h => <div key={h}>{h}</div>)}
         </div>
         {insts.map((inst, i) => {
@@ -2048,20 +2048,20 @@ function PriorityTab({ records, scanDone }) {
             <div key={inst.code} style={{ display:"grid", gridTemplateColumns:"2rem 1.8fr 1fr 1fr 1fr 1fr 1.2fr 1.4fr", padding:"13px 20px", borderBottom:i<insts.length-1?"1px solid rgba(255,255,255,0.04)":"none", fontSize:13, alignItems:"center" }}
               onMouseEnter={e => e.currentTarget.style.background="rgba(255,255,255,0.02)"}
               onMouseLeave={e => e.currentTarget.style.background="transparent"}>
-              <div style={{ fontSize:11, color:"rgba(255,255,255,0.25)", fontFamily:"'DM Mono',monospace" }}>{i+1}</div>
+              <div style={{ fontSize:11, color:"rgba(255,255,255,0.25)", fontFamily:"'Roboto Mono',monospace" }}>{i+1}</div>
               <div>
-                <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:14 }}>{inst.code}</div>
+                <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:14 }}>{inst.code}</div>
                 {INST_FULL_NAME[inst.code] && <div style={{ fontSize:11, color:"rgba(255,255,255,0.35)", marginTop:1 }}>{INST_FULL_NAME[inst.code]}</div>}
               </div>
-              <div style={{ fontFamily:"'DM Mono',monospace", fontSize:12 }}>{fmt(inst.total)}</div>
-              <div style={{ fontFamily:"'DM Mono',monospace", fontSize:12, color:"#fb7185" }}>{fmt(inst.total - inst.withImage)}</div>
-              <div style={{ fontFamily:"'DM Mono',monospace", fontSize:12, color:"#f59e0b" }}>{fmt(inst.typeCount)}</div>
-              <div style={{ fontFamily:"'DM Mono',monospace", fontSize:12, color:"#60a5fa" }}>{fmt(inst.noCoords)}</div>
+              <div style={{ fontFamily:"'Roboto Mono',monospace", fontSize:12 }}>{fmt(inst.total)}</div>
+              <div style={{ fontFamily:"'Roboto Mono',monospace", fontSize:12, color:"#e05a2b" }}>{fmt(inst.total - inst.withImage)}</div>
+              <div style={{ fontFamily:"'Roboto Mono',monospace", fontSize:12, color:"#f19b41" }}>{fmt(inst.typeCount)}</div>
+              <div style={{ fontFamily:"'Roboto Mono',monospace", fontSize:12, color:"#8275ab" }}>{fmt(inst.noCoords)}</div>
               <div style={{ display:"flex", alignItems:"center", gap:8 }}>
                 <div style={{ flex:1, height:5, background:"rgba(255,255,255,0.06)", borderRadius:99, overflow:"hidden" }}>
-                  <div style={{ width:`${pct(inst.withImage,inst.total)}%`, height:"100%", background:"#4ade80", borderRadius:99 }} />
+                  <div style={{ width:`${pct(inst.withImage,inst.total)}%`, height:"100%", background:"#64b67a", borderRadius:99 }} />
                 </div>
-                <span style={{ fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.4)", width:38, textAlign:"right" }}>{pct(inst.withImage,inst.total)}%</span>
+                <span style={{ fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.4)", width:38, textAlign:"right" }}>{pct(inst.withImage,inst.total)}%</span>
               </div>
               <div style={{ display:"flex", alignItems:"center", gap:10 }}>
                 <div style={{ position:"relative", width:44, height:44 }}>
@@ -2070,9 +2070,9 @@ function PriorityTab({ records, scanDone }) {
                     <circle cx="22" cy="22" r="18" fill="none" stroke={color} strokeWidth="5"
                       strokeDasharray={`${(inst.score/100)*113.1} 113.1`} strokeLinecap="round"/>
                   </svg>
-                  <div style={{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:11, color }}>{inst.score}</div>
+                  <div style={{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:11, color }}>{inst.score}</div>
                 </div>
-                <span style={{ background:color+"22", color, border:`1px solid ${color}44`, borderRadius:6, padding:"3px 9px", fontSize:11, fontFamily:"'DM Mono',monospace" }}>{label}</span>
+                <span style={{ background:color+"22", color, border:`1px solid ${color}44`, borderRadius:6, padding:"3px 9px", fontSize:11, fontFamily:"'Roboto Mono',monospace" }}>{label}</span>
               </div>
             </div>
           );
@@ -2123,7 +2123,7 @@ function TemporalTab({ records, scanDone }) {
       <div style={{ display:"flex", gap:6, marginBottom:20, flexWrap:"wrap" }}>
         {DATE_FIELDS.map(f => (
           <button type="button" key={f.id} onClick={() => setDateField(f.id)}
-            style={{ padding:"6px 14px", borderRadius:7, border:`1px solid ${dateField===f.id?"rgba(167,139,250,0.4)":"rgba(255,255,255,0.08)"}`, background:dateField===f.id?"rgba(167,139,250,0.15)":"rgba(255,255,255,0.04)", color:dateField===f.id?"#a78bfa":"rgba(255,255,255,0.45)", cursor:"pointer", fontSize:12, fontFamily:"'DM Mono',monospace" }}
+            style={{ padding:"6px 14px", borderRadius:7, border:`1px solid ${dateField===f.id?"rgba(167,139,250,0.4)":"rgba(255,255,255,0.08)"}`, background:dateField===f.id?"rgba(167,139,250,0.15)":"rgba(255,255,255,0.04)", color:dateField===f.id?"#8275ab":"rgba(255,255,255,0.45)", cursor:"pointer", fontSize:12, fontFamily:"'Roboto Mono',monospace" }}
             title={f.desc}>{f.label}</button>
         ))}
       </div>
@@ -2153,25 +2153,25 @@ function TemporalTab({ records, scanDone }) {
 
   const allInsts    = [...new Set(records.map(r=>r.institution).filter(Boolean))].sort();
   const allKingdoms = [...new Set(records.map(r=>r.kingdom).filter(Boolean))].sort();
-  const kColors = { Plantae:"#4ade80",Animalia:"#60a5fa",Fungi:"#f59e0b",Chromista:"#e879f9","Bacteria/Archaea":"#fb7185",Other:"#94a3b8" };
-  const barColor = filterKingdom !== "all" ? (kColors[filterKingdom]||"#94a3b8") : "#4ade80";
+  const kColors = { Plantae:"#64b67a",Animalia:"#8275ab",Fungi:"#f19b41",Chromista:"#8275ab","Bacteria/Archaea":"#e05a2b",Other:"#787a7c" };
+  const barColor = filterKingdom !== "all" ? (kColors[filterKingdom]||"#94a3b8") : "#64b67a";
 
   return (
     <div style={{ animation:"fadeUp 0.3s ease" }}>
       {/* Date field selector */}
       <div style={{ marginBottom:16 }}>
-        <div style={{ fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)", textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:8 }}>Date field</div>
+        <div style={{ fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)", textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:8 }}>Date field</div>
         <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
           {DATE_FIELDS.map(f => (
             <button type="button" key={f.id} onClick={() => setDateField(f.id)} title={f.desc}
-              style={{ padding:"6px 14px", borderRadius:7, border:`1px solid ${dateField===f.id?"rgba(167,139,250,0.4)":"rgba(255,255,255,0.08)"}`, background:dateField===f.id?"rgba(167,139,250,0.15)":"rgba(255,255,255,0.04)", color:dateField===f.id?"#a78bfa":"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:12, fontFamily:"'DM Mono',monospace", transition:"all 0.15s" }}>
+              style={{ padding:"6px 14px", borderRadius:7, border:`1px solid ${dateField===f.id?"rgba(167,139,250,0.4)":"rgba(255,255,255,0.08)"}`, background:dateField===f.id?"rgba(167,139,250,0.15)":"rgba(255,255,255,0.04)", color:dateField===f.id?"#8275ab":"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:12, fontFamily:"'Roboto Mono',monospace", transition:"all 0.15s" }}>
               {f.label}
-              {f.id==="modifiedYear" && <span style={{ marginLeft:5, fontSize:10, color:"#fb7185", opacity:0.8 }}>⚠</span>}
+              {f.id==="modifiedYear" && <span style={{ marginLeft:5, fontSize:10, color:"#e05a2b", opacity:0.8 }}>⚠</span>}
             </button>
           ))}
         </div>
         {dateField === "modifiedYear" && (
-          <div style={{ marginTop:8, fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(251,113,133,0.6)", lineHeight:1.6 }}>
+          <div style={{ marginTop:8, fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(251,113,133,0.6)", lineHeight:1.6 }}>
             ⚠ <code>modified</code> reflects the last time GBIF edited the record — not when it was collected or digitised. Treat with caution.
           </div>
         )}
@@ -2182,31 +2182,31 @@ function TemporalTab({ records, scanDone }) {
         <div style={{ display:"flex", gap:0, background:"rgba(255,255,255,0.05)", borderRadius:8, padding:3 }}>
           {[["annual","Annual"],["cumulative","Cumulative"]].map(([id,label]) => (
             <button type="button" key={id} onClick={() => setView(id)}
-              style={{ padding:"6px 14px", borderRadius:6, border:"none", cursor:"pointer", fontFamily:"'DM Mono',monospace", fontSize:11, background:view===id?"rgba(167,139,250,0.2)":"transparent", color:view===id?"#a78bfa":"rgba(255,255,255,0.4)", transition:"all 0.15s" }}>{label}</button>
+              style={{ padding:"6px 14px", borderRadius:6, border:"none", cursor:"pointer", fontFamily:"'Roboto Mono',monospace", fontSize:11, background:view===id?"rgba(167,139,250,0.2)":"transparent", color:view===id?"#8275ab":"rgba(255,255,255,0.4)", transition:"all 0.15s" }}>{label}</button>
           ))}
         </div>
         <select value={filterInst} onChange={e=>setFilterInst(e.target.value)}
-          style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:8, color:"rgba(255,255,255,0.7)", padding:"7px 12px", fontSize:12, fontFamily:"'DM Mono',monospace", cursor:"pointer" }}>
+          style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:8, color:"rgba(255,255,255,0.7)", padding:"7px 12px", fontSize:12, fontFamily:"'Roboto Mono',monospace", cursor:"pointer" }}>
           <option value="all">All Institutions</option>
           {allInsts.map(c => <option key={c} value={c}>{c}{INST_FULL_NAME[c]?` — ${INST_FULL_NAME[c]}`:""}</option>)}
         </select>
         <select value={filterKingdom} onChange={e=>setFilterKingdom(e.target.value)}
-          style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:8, color:"rgba(255,255,255,0.7)", padding:"7px 12px", fontSize:12, fontFamily:"'DM Mono',monospace", cursor:"pointer" }}>
+          style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:8, color:"rgba(255,255,255,0.7)", padding:"7px 12px", fontSize:12, fontFamily:"'Roboto Mono',monospace", cursor:"pointer" }}>
           <option value="all">All Kingdoms</option>
           {allKingdoms.map(k => <option key={k} value={k}>{k}</option>)}
         </select>
-        <span style={{ marginLeft:"auto", fontSize:12, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)" }}>
+        <span style={{ marginLeft:"auto", fontSize:12, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)" }}>
           {fmt(subset.length)} records · {years.length} years
         </span>
       </div>
 
       {/* Chart */}
       <div style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:14, padding:"24px", marginBottom:24, overflowX:"auto" }}>
-        <div style={{ fontSize:13, fontFamily:"'Syne',sans-serif", fontWeight:700, marginBottom:4 }}>
+        <div style={{ fontSize:13, fontFamily:"'Roboto',sans-serif", fontWeight:700, marginBottom:4 }}>
           {view === "annual" ? `Records per Year — ${fieldLabel}` : `Cumulative Records — ${fieldLabel}`}
         </div>
-        <div style={{ fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)", marginBottom:16 }}>
-          Bars = records · <span style={{ color:"#a78bfa" }}>purple line = % imaged</span>
+        <div style={{ fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)", marginBottom:16 }}>
+          Bars = records · <span style={{ color:"#8275ab" }}>purple line = % imaged</span>
         </div>
         <svg viewBox={`0 0 ${chartW} ${chartH}`} style={{ width:"100%", minWidth:500, height:"auto", overflow:"visible" }}>
           {yTicks.map(t => (
@@ -2234,7 +2234,7 @@ function TemporalTab({ records, scanDone }) {
                 const y = padT + innerH - (d.pct/100)*innerH;
                 return `${x},${y}`;
               }).join(" ")}
-              fill="none" stroke="#a78bfa" strokeWidth={2} strokeLinejoin="round" opacity={0.9}/>
+              fill="none" stroke="#8275ab" strokeWidth={2} strokeLinejoin="round" opacity={0.9}/>
           )}
           {data.filter((_,i) => i % Math.max(1, Math.floor(data.length/12)) === 0).map(d => {
             const idx = data.indexOf(d);
@@ -2245,10 +2245,10 @@ function TemporalTab({ records, scanDone }) {
           <text x={chartW-padR+4} y={padT+innerH/2+4} fill="rgba(167,139,250,0.6)" fontSize={10} fontFamily="monospace">50%</text>
           <text x={chartW-padR+4} y={padT+innerH+4}   fill="rgba(167,139,250,0.6)" fontSize={10} fontFamily="monospace">0%</text>
         </svg>
-        <div style={{ display:"flex", gap:20, marginTop:12, fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.4)" }}>
+        <div style={{ display:"flex", gap:20, marginTop:12, fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.4)" }}>
           <span><span style={{ display:"inline-block", width:12, height:12, background:barColor, opacity:0.85, borderRadius:2, verticalAlign:"middle", marginRight:5 }}/>Imaged</span>
           <span><span style={{ display:"inline-block", width:12, height:12, background:barColor, opacity:0.2,  borderRadius:2, verticalAlign:"middle", marginRight:5 }}/>Total</span>
-          <span><span style={{ display:"inline-block", width:24, height:2, background:"#a78bfa", verticalAlign:"middle", marginRight:5 }}/>% Coverage</span>
+          <span><span style={{ display:"inline-block", width:24, height:2, background:"#8275ab", verticalAlign:"middle", marginRight:5 }}/>% Coverage</span>
         </div>
       </div>
 
@@ -2259,14 +2259,14 @@ function TemporalTab({ records, scanDone }) {
           const peakImaged = [...annualData].sort((a,b)=>b.withImage-a.withImage)[0];
           const peakPct    = [...annualData].filter(d=>d.total>=10).sort((a,b)=>b.pct-a.pct)[0];
           return [
-            ["📦 Peak Year (Records)", peakTotal?.year,  fmt(peakTotal?.total)+" records",     "#4ade80"],
-            ["🖼 Peak Year (Imaged)",  peakImaged?.year, fmt(peakImaged?.withImage)+" imaged", "#60a5fa"],
-            ["✨ Best Coverage Year",  peakPct?.year,    peakPct?.pct.toFixed(1)+"%",          "#a78bfa"],
+            ["📦 Peak Year (Records)", peakTotal?.year,  fmt(peakTotal?.total)+" records",     "#64b67a"],
+            ["🖼 Peak Year (Imaged)",  peakImaged?.year, fmt(peakImaged?.withImage)+" imaged", "#8275ab"],
+            ["✨ Best Coverage Year",  peakPct?.year,    peakPct?.pct.toFixed(1)+"%",          "#8275ab"],
           ].map(([title,year,sub,col]) => (
             <div key={title} style={{ background:"rgba(255,255,255,0.02)", border:`1px solid ${col}22`, borderRadius:12, padding:"18px 20px" }}>
               <div style={{ fontSize:12, color:"rgba(255,255,255,0.4)", marginBottom:8 }}>{title}</div>
-              <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:32, color:col, lineHeight:1 }}>{year||"—"}</div>
-              <div style={{ fontSize:12, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.35)", marginTop:6 }}>{sub}</div>
+              <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:800, fontSize:32, color:col, lineHeight:1 }}>{year||"—"}</div>
+              <div style={{ fontSize:12, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.35)", marginTop:6 }}>{sub}</div>
             </div>
           ));
         })()}
@@ -2347,7 +2347,7 @@ function BiomeMiniMap({ biomeName, col }) {
     addBiomeLayer(window._biomesGeoJson || BIOMES_GEOJSON);
   });
 
-  return <div ref={mapDiv} style={{ flex:1, minHeight:0, background:"#0d1117" }} />;
+  return <div ref={mapDiv} style={{ flex:1, minHeight:0, background:"#0d1a12" }} />;
 }
 
 function BiomeFlipCard({ b, meta, col, imgPct, r, circ, kBreak, kTotal, topK, kColors, cardH, pct, fmt }) {
@@ -2359,10 +2359,10 @@ function BiomeFlipCard({ b, meta, col, imgPct, r, circ, kBreak, kTotal, topK, kC
       <div className="biome-flip-inner" style={{ height:cardH }}>
 
         {/* ── FRONT — map ── only mounted when not flipped to prevent Leaflet DOM bleed-through */}
-        <div className="biome-face" style={{ background:"#0d1117", border:`1px solid ${col}50`, display:"flex", flexDirection:"column" }}>
+        <div className="biome-face" style={{ background:"#0d1a12", border:`1px solid ${col}50`, display:"flex", flexDirection:"column" }}>
           <div style={{ padding:"14px 18px 10px", display:"flex", justifyContent:"space-between", alignItems:"center", flexShrink:0 }}>
-            <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:16, color:col }}>{meta.icon} {b.name}</div>
-            <div style={{ display:"flex", gap:16, fontSize:12, fontFamily:"'DM Mono',monospace" }}>
+            <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:800, fontSize:16, color:col }}>{meta.icon} {b.name}</div>
+            <div style={{ display:"flex", gap:16, fontSize:12, fontFamily:"'Roboto Mono',monospace" }}>
               <span style={{ color:col }}>{Math.round(imgPct)}% imaged</span>
               <span style={{ color:"rgba(255,255,255,0.4)" }}>{fmt(b.total)} rec</span>
             </div>
@@ -2370,9 +2370,9 @@ function BiomeFlipCard({ b, meta, col, imgPct, r, circ, kBreak, kTotal, topK, kC
           {/* Only mount the Leaflet map when the front face is showing */}
           {!flipped
             ? <BiomeMiniMap biomeName={b.name} col={col} />
-            : <div style={{ flex:1, background:"#0d1117" }} />
+            : <div style={{ flex:1, background:"#0d1a12" }} />
           }
-          <div style={{ padding:"6px 14px", textAlign:"right", fontSize:10, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.2)", flexShrink:0 }}>click for stats →</div>
+          <div style={{ padding:"6px 14px", textAlign:"right", fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.2)", flexShrink:0 }}>click for stats →</div>
         </div>
 
         {/* ── BACK — stats ── */}
@@ -2380,7 +2380,7 @@ function BiomeFlipCard({ b, meta, col, imgPct, r, circ, kBreak, kTotal, topK, kC
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:14 }}>
             <div>
               <div style={{ fontSize:26, marginBottom:3 }}>{meta.icon}</div>
-              <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:19, color:"#e8eaed", lineHeight:1.1 }}>{b.name}</div>
+              <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:800, fontSize:19, color:"#f9fbfa", lineHeight:1.1 }}>{b.name}</div>
               <div style={{ fontSize:10, color:"rgba(255,255,255,0.38)", marginTop:4, lineHeight:1.5, maxWidth:190 }}>{meta.desc}</div>
             </div>
             <svg width={68} height={68} style={{ flexShrink:0 }}>
@@ -2393,29 +2393,29 @@ function BiomeFlipCard({ b, meta, col, imgPct, r, circ, kBreak, kTotal, topK, kC
             </svg>
           </div>
           <div style={{ display:"flex", gap:10, marginBottom:12 }}>
-            {[[fmt(b.total),"records","rgba(255,255,255,0.8)"],[fmt(b.withImage),"imaged","#4ade80"],[fmt(b.total-b.withImage),"missing","#fb7185"]].map(([v,l,c])=>(
+            {[[fmt(b.total),"records","rgba(255,255,255,0.8)"],[fmt(b.withImage),"imaged","#64b67a"],[fmt(b.total-b.withImage),"missing","#e05a2b"]].map(([v,l,c])=>(
               <div key={l} style={{ flex:1, background:"rgba(0,0,0,0.22)", borderRadius:8, padding:"7px 8px", textAlign:"center" }}>
-                <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:14, color:c }}>{v}</div>
-                <div style={{ fontSize:9, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)", textTransform:"uppercase", marginTop:1 }}>{l}</div>
+                <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:14, color:c }}>{v}</div>
+                <div style={{ fontSize:9, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)", textTransform:"uppercase", marginTop:1 }}>{l}</div>
               </div>
             ))}
           </div>
           <div style={{ marginBottom:10 }}><Bar value={b.withImage} max={b.total} color={col} height={5}/></div>
-          {imgPct < 40 && <div style={{ background:"rgba(251,113,133,0.08)", border:"1px solid rgba(251,113,133,0.2)", borderRadius:7, padding:"6px 10px", marginBottom:8, display:"flex", gap:7, alignItems:"flex-start" }}><span style={{ fontSize:9, background:"#fb718522", color:"#fb7185", border:"1px solid #fb718544", borderRadius:4, padding:"1px 6px", whiteSpace:"nowrap", flexShrink:0 }}>HIGH</span><span style={{ fontSize:10, color:"rgba(255,255,255,0.5)", lineHeight:1.5 }}>Only {pct(b.withImage,b.total)}% imaged — sprint needed.</span></div>}
-          {imgPct >= 40 && imgPct < 70 && <div style={{ background:"rgba(245,158,11,0.07)", border:"1px solid rgba(245,158,11,0.18)", borderRadius:7, padding:"6px 10px", marginBottom:8, display:"flex", gap:7, alignItems:"flex-start" }}><span style={{ fontSize:9, background:"#f59e0b22", color:"#f59e0b", border:"1px solid #f59e0b44", borderRadius:4, padding:"1px 6px", whiteSpace:"nowrap", flexShrink:0 }}>MED</span><span style={{ fontSize:10, color:"rgba(255,255,255,0.5)", lineHeight:1.5 }}>{pct(b.withImage,b.total)}% coverage — room to grow.</span></div>}
-          {imgPct >= 70 && <div style={{ background:"rgba(74,222,128,0.06)", border:"1px solid rgba(74,222,128,0.15)", borderRadius:7, padding:"6px 10px", marginBottom:8, display:"flex", gap:7, alignItems:"flex-start" }}><span style={{ fontSize:9, background:"#4ade8022", color:"#4ade80", border:"1px solid #4ade8044", borderRadius:4, padding:"1px 6px", whiteSpace:"nowrap", flexShrink:0 }}>GOOD</span><span style={{ fontSize:10, color:"rgba(255,255,255,0.5)", lineHeight:1.5 }}>{pct(b.withImage,b.total)}% — strong coverage.</span></div>}
+          {imgPct < 40 && <div style={{ background:"rgba(251,113,133,0.08)", border:"1px solid rgba(251,113,133,0.2)", borderRadius:7, padding:"6px 10px", marginBottom:8, display:"flex", gap:7, alignItems:"flex-start" }}><span style={{ fontSize:9, background:"#e05a2b22", color:"#e05a2b", border:"1px solid #e05a2b44", borderRadius:4, padding:"1px 6px", whiteSpace:"nowrap", flexShrink:0 }}>HIGH</span><span style={{ fontSize:10, color:"rgba(255,255,255,0.5)", lineHeight:1.5 }}>Only {pct(b.withImage,b.total)}% imaged — sprint needed.</span></div>}
+          {imgPct >= 40 && imgPct < 70 && <div style={{ background:"rgba(245,158,11,0.07)", border:"1px solid rgba(245,158,11,0.18)", borderRadius:7, padding:"6px 10px", marginBottom:8, display:"flex", gap:7, alignItems:"flex-start" }}><span style={{ fontSize:9, background:"#f19b4122", color:"#f19b41", border:"1px solid #f19b4144", borderRadius:4, padding:"1px 6px", whiteSpace:"nowrap", flexShrink:0 }}>MED</span><span style={{ fontSize:10, color:"rgba(255,255,255,0.5)", lineHeight:1.5 }}>{pct(b.withImage,b.total)}% coverage — room to grow.</span></div>}
+          {imgPct >= 70 && <div style={{ background:"rgba(74,222,128,0.06)", border:"1px solid rgba(74,222,128,0.15)", borderRadius:7, padding:"6px 10px", marginBottom:8, display:"flex", gap:7, alignItems:"flex-start" }}><span style={{ fontSize:9, background:"#64b67a22", color:"#64b67a", border:"1px solid #64b67a44", borderRadius:4, padding:"1px 6px", whiteSpace:"nowrap", flexShrink:0 }}>GOOD</span><span style={{ fontSize:10, color:"rgba(255,255,255,0.5)", lineHeight:1.5 }}>{pct(b.withImage,b.total)}% — strong coverage.</span></div>}
           {topK.length > 0 && (
             <div style={{ marginTop:4 }}>
-              <div style={{ fontSize:9, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.22)", textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:5 }}>Kingdoms</div>
+              <div style={{ fontSize:9, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.22)", textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:5 }}>Kingdoms</div>
               <div style={{ display:"flex", height:5, borderRadius:99, overflow:"hidden", gap:1 }}>
                 {topK.map(([k,v])=><div key={k} title={k} style={{ flex:v, background:kColors[k]||"#94a3b8", opacity:0.8 }}/>)}
               </div>
               <div style={{ display:"flex", gap:7, marginTop:4, flexWrap:"wrap" }}>
-                {topK.map(([k,v])=><span key={k} style={{ fontSize:9, fontFamily:"'DM Mono',monospace", color:kColors[k]||"#94a3b8", opacity:0.75 }}>{k} {kTotal>0?Math.round(v/kTotal*100):0}%</span>)}
+                {topK.map(([k,v])=><span key={k} style={{ fontSize:9, fontFamily:"'Roboto Mono',monospace", color:kColors[k]||"#94a3b8", opacity:0.75 }}>{k} {kTotal>0?Math.round(v/kTotal*100):0}%</span>)}
               </div>
             </div>
           )}
-          <div style={{ position:"absolute", bottom:12, right:14, fontSize:10, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.2)" }}>← flip back</div>
+          <div style={{ position:"absolute", bottom:12, right:14, fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.2)" }}>← flip back</div>
         </div>
 
       </div>
@@ -2533,9 +2533,9 @@ function bundleStatus(col) {
 }
 
 const STATUS_META = {
-  complete:        { label:"Complete",       color:"#4ade80", icon:"✓" },
-  missing_csv:     { label:"Missing CSV",    color:"#f59e0b", icon:"⚠" },
-  missing_assets:  { label:"Missing Assets", color:"#fb7185", icon:"✗" },
+  complete:        { label:"Complete",       color:"#64b67a", icon:"✓" },
+  missing_csv:     { label:"Missing CSV",    color:"#f19b41", icon:"⚠" },
+  missing_assets:  { label:"Missing Assets", color:"#e05a2b", icon:"✗" },
   incomplete:      { label:"Incomplete",     color:"#94a3b8", icon:"○" },
 };
 
@@ -2611,19 +2611,19 @@ function DigitisationTrackerTab() {
       {/* ── Header row ── */}
       <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:24 }}>
         <div>
-          <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:20 }}>Digitisation Tracker</div>
-          <div style={{ fontSize:12, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)", marginTop:3 }}>
+          <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:800, fontSize:20 }}>Digitisation Tracker</div>
+          <div style={{ fontSize:12, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)", marginTop:3 }}>
             {SHEET_NAME} · {lastFetched ? `Last synced ${lastFetched.toLocaleTimeString()}` : "Loading…"}
           </div>
         </div>
         <button type="button" onClick={fetchSheet} disabled={loading}
-          style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.12)", color:"rgba(255,255,255,0.7)", borderRadius:8, padding:"8px 18px", cursor:loading?"not-allowed":"pointer", fontSize:12, fontFamily:"'DM Mono',monospace", display:"flex", alignItems:"center", gap:8, opacity:loading?0.5:1 }}>
+          style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.12)", color:"rgba(255,255,255,0.7)", borderRadius:8, padding:"8px 18px", cursor:loading?"not-allowed":"pointer", fontSize:12, fontFamily:"'Roboto Mono',monospace", display:"flex", alignItems:"center", gap:8, opacity:loading?0.5:1 }}>
           {loading ? "⏳ Syncing…" : "↻ Refresh"}
         </button>
       </div>
 
       {error && (
-        <div style={{ background:"rgba(251,113,133,0.08)", border:"1px solid rgba(251,113,133,0.3)", borderRadius:10, padding:"12px 18px", marginBottom:20, fontSize:13, color:"#fb7185", fontFamily:"'DM Mono',monospace" }}>
+        <div style={{ background:"rgba(251,113,133,0.08)", border:"1px solid rgba(251,113,133,0.3)", borderRadius:10, padding:"12px 18px", marginBottom:20, fontSize:13, color:"#e05a2b", fontFamily:"'Roboto Mono',monospace" }}>
           ✗ Failed to load sheet: {error}
           <span style={{ marginLeft:12, opacity:0.6, fontSize:11 }}>Make sure the sheet is shared publicly (View access for Anyone with link).</span>
         </div>
@@ -2632,15 +2632,15 @@ function DigitisationTrackerTab() {
       {/* ── Summary stat cards ── */}
       <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:14, marginBottom:24 }}>
         {[
-          { icon:"📁", label:"Collections",      val:stats.total,          color:"#e8eaed" },
-          { icon:"✅", label:"Complete Bundles", val:stats.complete,       color:"#4ade80" },
-          { icon:"🔬", label:"Total Specimens",  val:stats.totalSpecimens, color:"#a78bfa" },
-          { icon:"⚠️", label:"Missing CSV",      val:stats.missingCSV,    color:"#f59e0b" },
+          { icon:"📁", label:"Collections",      val:stats.total,          color:"#f9fbfa" },
+          { icon:"✅", label:"Complete Bundles", val:stats.complete,       color:"#64b67a" },
+          { icon:"🔬", label:"Total Specimens",  val:stats.totalSpecimens, color:"#8275ab" },
+          { icon:"⚠️", label:"Missing CSV",      val:stats.missingCSV,    color:"#f19b41" },
         ].map(({ icon, label, val, color }) => (
           <div key={label} style={{ background:"rgba(255,255,255,0.03)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:12, padding:"18px 20px" }}>
             <div style={{ fontSize:20, marginBottom:6 }}>{icon}</div>
-            <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:26, color }}>{val}</div>
-            <div style={{ fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.35)", marginTop:3, textTransform:"uppercase", letterSpacing:"0.06em" }}>{label}</div>
+            <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:26, color }}>{val}</div>
+            <div style={{ fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.35)", marginTop:3, textTransform:"uppercase", letterSpacing:"0.06em" }}>{label}</div>
           </div>
         ))}
       </div>
@@ -2649,14 +2649,14 @@ function DigitisationTrackerTab() {
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:16, marginBottom:24 }}>
         {/* Overall completion */}
         <div style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:12, padding:"20px 24px" }}>
-          <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:14, marginBottom:14 }}>Overall Bundle Completion</div>
+          <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:14, marginBottom:14 }}>Overall Bundle Completion</div>
           <div style={{ display:"flex", alignItems:"flex-end", gap:10, marginBottom:10 }}>
-            <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:42, color:"#4ade80", lineHeight:1 }}>{completionPct}</div>
+            <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:800, fontSize:42, color:"#64b67a", lineHeight:1 }}>{completionPct}</div>
             <div style={{ fontSize:18, color:"rgba(74,222,128,0.6)", marginBottom:4 }}>%</div>
-            <div style={{ fontSize:12, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)", marginBottom:6 }}>{stats.complete} / {stats.total} collections</div>
+            <div style={{ fontSize:12, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)", marginBottom:6 }}>{stats.complete} / {stats.total} collections</div>
           </div>
           <div style={{ height:8, background:"rgba(255,255,255,0.06)", borderRadius:99, overflow:"hidden" }}>
-            <div style={{ width:`${completionPct}%`, height:"100%", background:"linear-gradient(90deg,#4ade80,#22d3ee)", borderRadius:99, transition:"width 0.6s ease" }} />
+            <div style={{ width:`${completionPct}%`, height:"100%", background:"linear-gradient(90deg,#64b67a,#64b67a)", borderRadius:99, transition:"width 0.6s ease" }} />
           </div>
           {/* Status breakdown bar */}
           <div style={{ display:"flex", gap:2, marginTop:8, height:5, borderRadius:99, overflow:"hidden" }}>
@@ -2671,7 +2671,7 @@ function DigitisationTrackerTab() {
               const count = allCollections.filter(s => s.status === key).length;
               if (count === 0) return null;
               return (
-                <div key={key} style={{ display:"flex", alignItems:"center", gap:5, fontSize:11, fontFamily:"'DM Mono',monospace" }}>
+                <div key={key} style={{ display:"flex", alignItems:"center", gap:5, fontSize:11, fontFamily:"'Roboto Mono',monospace" }}>
                   <div style={{ width:8, height:8, borderRadius:2, background:meta.color }} />
                   <span style={{ color:"rgba(255,255,255,0.45)" }}>{meta.label}</span>
                   <span style={{ color:meta.color }}>{count}</span>
@@ -2683,7 +2683,7 @@ function DigitisationTrackerTab() {
 
         {/* Workflow split */}
         <div style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:12, padding:"20px 24px" }}>
-          <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:14, marginBottom:16 }}>Workflow Split</div>
+          <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:14, marginBottom:16 }}>Workflow Split</div>
           {allCollections.map((col, i) => {
             const specimenCount = Object.keys(col.specimens).length;
             const imageCount    = Object.values(col.specimens).reduce((s,sp) => s + sp.images.length, 0);
@@ -2694,13 +2694,13 @@ function DigitisationTrackerTab() {
                 <div style={{ fontSize:22 }}>📁</div>
                 <div style={{ flex:1 }}>
                   <div style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
-                    <span style={{ fontSize:13, fontWeight:600, fontFamily:"'Syne',sans-serif" }}>{col.id}</span>
-                    <span style={{ background:`${sm.color}20`, color:sm.color, border:`1px solid ${sm.color}44`, borderRadius:5, padding:"1px 8px", fontSize:10, fontFamily:"'DM Mono',monospace" }}>{sm.icon} {sm.label}</span>
+                    <span style={{ fontSize:13, fontWeight:600, fontFamily:"'Roboto',sans-serif" }}>{col.id}</span>
+                    <span style={{ background:`${sm.color}20`, color:sm.color, border:`1px solid ${sm.color}44`, borderRadius:5, padding:"1px 8px", fontSize:10, fontFamily:"'Roboto Mono',monospace" }}>{sm.icon} {sm.label}</span>
                   </div>
                   <div style={{ height:5, background:"rgba(255,255,255,0.06)", borderRadius:99, overflow:"hidden", marginBottom:4 }}>
                     <div style={{ width:`${stats.totalSpecimens > 0 ? (specimenCount/stats.totalSpecimens)*100 : 0}%`, height:"100%", background:col_color, borderRadius:99, opacity:0.8 }} />
                   </div>
-                  <div style={{ fontSize:10, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)" }}>
+                  <div style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)" }}>
                     {specimenCount} specimen{specimenCount !== 1 ? "s" : ""} · {imageCount} image{imageCount !== 1 ? "s" : ""} · {col.csvs.length > 0 ? "✓ CSV attached" : "✗ no CSV yet"}
                   </div>
                 </div>
@@ -2713,11 +2713,11 @@ function DigitisationTrackerTab() {
       {/* ── Filters ── */}
       <div style={{ display:"flex", gap:10, marginBottom:20, flexWrap:"wrap", alignItems:"center" }}>
         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search catalogue number…"
-          style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:8, padding:"8px 14px", color:"#e8eaed", fontSize:12, fontFamily:"'DM Mono',monospace", width:240 }} />
+          style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:8, padding:"8px 14px", color:"#f9fbfa", fontSize:12, fontFamily:"'Roboto Mono',monospace", width:240 }} />
 
         {/* Dataset filter */}
         <select value={filterDS} onChange={e => setFilterDS(e.target.value)}
-          style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:8, color:"rgba(255,255,255,0.7)", padding:"8px 12px", fontSize:12, fontFamily:"'DM Mono',monospace" }}>
+          style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:8, color:"rgba(255,255,255,0.7)", padding:"8px 12px", fontSize:12, fontFamily:"'Roboto Mono',monospace" }}>
           <option value="all">All Collections</option>
           {allDS.map(d => <option key={d} value={d}>{d}</option>)}
         </select>
@@ -2725,15 +2725,15 @@ function DigitisationTrackerTab() {
         {/* Status filter */}
         <div style={{ display:"flex", gap:0, background:"rgba(255,255,255,0.05)", borderRadius:8, padding:3 }}>
           {[["all","All"], ...Object.entries(STATUS_META).map(([k,m]) => [k, m.label])].map(([v,l]) => {
-            const col = v === "all" ? "#e8eaed" : STATUS_META[v]?.color;
+            const col = v === "all" ? "#f9fbfa" : STATUS_META[v]?.color;
             return (
               <button type="button" key={v} onClick={() => setFilterSt(v)}
-                style={{ padding:"5px 12px", borderRadius:6, border:"none", cursor:"pointer", fontFamily:"'DM Mono',monospace", fontSize:11, background:filterSt===v?`${col}22`:"transparent", color:filterSt===v?col:"rgba(255,255,255,0.4)", transition:"all 0.15s" }}>{l}</button>
+                style={{ padding:"5px 12px", borderRadius:6, border:"none", cursor:"pointer", fontFamily:"'Roboto Mono',monospace", fontSize:11, background:filterSt===v?`${col}22`:"transparent", color:filterSt===v?col:"rgba(255,255,255,0.4)", transition:"all 0.15s" }}>{l}</button>
             );
           })}
         </div>
 
-        <span style={{ marginLeft:"auto", fontSize:12, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)" }}>
+        <span style={{ marginLeft:"auto", fontSize:12, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)" }}>
           {filteredCollections.length} of {allCollections.length} collections
         </span>
       </div>
@@ -2763,12 +2763,12 @@ function DigitisationTrackerTab() {
                   onMouseEnter={e => e.currentTarget.style.background="rgba(255,255,255,0.055)"}
                   onMouseLeave={e => e.currentTarget.style.background="rgba(255,255,255,0.03)"}>
                   <span style={{ fontSize:12, color:"rgba(255,255,255,0.35)", transition:"transform 0.2s", transform:colOpen?"rotate(90deg)":"rotate(0deg)", display:"inline-block" }}>▶</span>
-                  <span style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:16 }}>{col.id}</span>
+                  <span style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:16 }}>{col.id}</span>
                   <div style={{ flex:1, height:1, background:"rgba(255,255,255,0.06)" }} />
-                  <div style={{ display:"flex", alignItems:"center", gap:16, fontSize:12, fontFamily:"'DM Mono',monospace" }}>
+                  <div style={{ display:"flex", alignItems:"center", gap:16, fontSize:12, fontFamily:"'Roboto Mono',monospace" }}>
                     <span style={{ color:"rgba(255,255,255,0.35)" }}>{specimenList.length} specimens</span>
                     <span style={{ color:"rgba(255,255,255,0.35)" }}>{totalImages} images</span>
-                    <span style={{ color: col.csvs.length > 0 ? "#4ade80" : "#f59e0b" }}>
+                    <span style={{ color: col.csvs.length > 0 ? "#64b67a" : "#f19b41" }}>
                       {col.csvs.length > 0 ? "✓ CSV" : "✗ no CSV"}
                     </span>
                     <span style={{ background:`${sm.color}20`, color:sm.color, border:`1px solid ${sm.color}44`, borderRadius:6, padding:"2px 10px", fontSize:11 }}>
@@ -2791,7 +2791,7 @@ function DigitisationTrackerTab() {
                           ["Description",  specimenList[0].rows[0].description],
                         ].filter(([,v]) => v).map(([k,v]) => (
                           <div key={k}>
-                            <div style={{ fontSize:9, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.25)", textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:2 }}>{k}</div>
+                            <div style={{ fontSize:9, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.25)", textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:2 }}>{k}</div>
                             <div style={{ fontSize:11, color:"rgba(255,255,255,0.6)", maxWidth:200, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }} title={v}>{v}</div>
                           </div>
                         ))}
@@ -2799,7 +2799,7 @@ function DigitisationTrackerTab() {
                     )}
 
                     {/* Column headers */}
-                    <div style={{ display:"grid", gridTemplateColumns:"1.6fr 0.8fr 0.8fr 0.8fr 1fr", padding:"8px 22px", borderBottom:"1px solid rgba(255,255,255,0.06)", fontSize:10, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.25)", textTransform:"uppercase", letterSpacing:"0.07em", background:"rgba(0,0,0,0.15)" }}>
+                    <div style={{ display:"grid", gridTemplateColumns:"1.6fr 0.8fr 0.8fr 0.8fr 1fr", padding:"8px 22px", borderBottom:"1px solid rgba(255,255,255,0.06)", fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.25)", textTransform:"uppercase", letterSpacing:"0.07em", background:"rgba(0,0,0,0.15)" }}>
                       {["Catalogue No.","Images","PDFs","GBIF","Files"].map(h => <div key={h}>{h}</div>)}
                     </div>
 
@@ -2811,28 +2811,28 @@ function DigitisationTrackerTab() {
                             style={{ display:"grid", gridTemplateColumns:"1.6fr 0.8fr 0.8fr 0.8fr 1fr", padding:"10px 22px", borderBottom: i < specimenList.length-1 ? "1px solid rgba(255,255,255,0.04)" : "none", fontSize:12, cursor:"pointer", background:isOpen?"rgba(255,255,255,0.03)":"transparent", alignItems:"center" }}
                             onMouseEnter={e => { if(!isOpen) e.currentTarget.style.background="rgba(255,255,255,0.02)"; }}
                             onMouseLeave={e => { if(!isOpen) e.currentTarget.style.background="transparent"; }}>
-                            <div style={{ fontFamily:"'DM Mono',monospace", fontSize:12, color:"#60a5fa", fontWeight:600 }}>{s.catNum}</div>
-                            <div style={{ fontFamily:"'DM Mono',monospace", fontSize:11, color: s.images.length > 0 ? "#4ade80" : "rgba(255,255,255,0.2)" }}>
+                            <div style={{ fontFamily:"'Roboto Mono',monospace", fontSize:12, color:"#8275ab", fontWeight:600 }}>{s.catNum}</div>
+                            <div style={{ fontFamily:"'Roboto Mono',monospace", fontSize:11, color: s.images.length > 0 ? "#64b67a" : "rgba(255,255,255,0.2)" }}>
                               {s.images.length > 0 ? `✓ ${s.images.length}` : "—"}
                             </div>
-                            <div style={{ fontFamily:"'DM Mono',monospace", fontSize:11, color: s.pdfs.length > 0 ? "#a78bfa" : "rgba(255,255,255,0.2)" }}>
+                            <div style={{ fontFamily:"'Roboto Mono',monospace", fontSize:11, color: s.pdfs.length > 0 ? "#8275ab" : "rgba(255,255,255,0.2)" }}>
                               {s.pdfs.length > 0 ? `✓ ${s.pdfs.length}` : "—"}
                             </div>
-                            <div style={{ fontFamily:"'DM Mono',monospace", fontSize:11, color: col.gbifPublished ? "#60a5fa" : "rgba(255,255,255,0.2)" }}>
+                            <div style={{ fontFamily:"'Roboto Mono',monospace", fontSize:11, color: col.gbifPublished ? "#8275ab" : "rgba(255,255,255,0.2)" }}>
                               {col.gbifPublished ? "🌐" : "—"}
                             </div>
-                            <div style={{ fontSize:10, color:"rgba(255,255,255,0.3)", fontFamily:"'DM Mono',monospace" }}>
+                            <div style={{ fontSize:10, color:"rgba(255,255,255,0.3)", fontFamily:"'Roboto Mono',monospace" }}>
                               {isOpen ? "▲ hide" : `▼ ${s.rows.length} file${s.rows.length !== 1 ? "s" : ""}`}
                             </div>
                           </div>
 
                           {/* Expanded — file list */}
                           {isOpen && (
-                            <div style={{ margin:"0 16px 8px", background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:8, padding:"12px 16px", fontSize:11, fontFamily:"'DM Mono',monospace" }}>
+                            <div style={{ margin:"0 16px 8px", background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:8, padding:"12px 16px", fontSize:11, fontFamily:"'Roboto Mono',monospace" }}>
                               <div style={{ display:"flex", flexDirection:"column", gap:4 }}>
                                 {s.rows.map((r, j) => {
                                   const kind = classifyAsset(r.title, r.type, r.format);
-                                  const kCol = kind==="image"?"#4ade80":kind==="pdf"?"#a78bfa":kind==="csv"?"#60a5fa":"#94a3b8";
+                                  const kCol = kind==="image"?"#64b67a":kind==="pdf"?"#8275ab":kind==="csv"?"#8275ab":"#94a3b8";
                                   return (
                                     <div key={j} style={{ display:"flex", gap:10, alignItems:"center" }}>
                                       <span style={{ color:kCol, width:40, flexShrink:0 }}>{kind==="image"?"🖼️":kind==="pdf"?"📄":kind==="csv"?"📋":"📎"}</span>
@@ -2899,13 +2899,13 @@ function BiomeShapefileLoader({ onLoaded }) {
 
   return (
     <div style={{ background:"rgba(167,139,250,0.06)", border:"1px solid rgba(167,139,250,0.2)", borderRadius:10, padding:"12px 16px", marginBottom:20, display:"flex", alignItems:"center", gap:14, flexWrap:"wrap" }}>
-      <div style={{ fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(167,139,250,0.8)" }}>🗺 Biome shapefile</div>
-      <label style={{ cursor:"pointer", background:"rgba(167,139,250,0.12)", border:"1px solid rgba(167,139,250,0.3)", borderRadius:6, padding:"5px 12px", fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.7)" }}>
+      <div style={{ fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(167,139,250,0.8)" }}>🗺 Biome shapefile</div>
+      <label style={{ cursor:"pointer", background:"rgba(167,139,250,0.12)", border:"1px solid rgba(167,139,250,0.3)", borderRadius:6, padding:"5px 12px", fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.7)" }}>
         Load .zip shapefile
         <input type="file" accept=".zip,.shp" style={{ display:"none" }} onChange={handleFile} />
       </label>
-      {status && <span style={{ fontSize:11, fontFamily:"'DM Mono',monospace", color: status.startsWith("✓") ? "#4ade80" : status === "loading" ? "#f59e0b" : "#fb7185" }}>{status === "loading" ? "⏳ Parsing…" : status}</span>}
-      {!status && <span style={{ fontSize:10, color:"rgba(255,255,255,0.25)", fontFamily:"'DM Mono',monospace" }}>Upload the SANBI biomes shapefile (.zip with .shp/.dbf/.prj) to show real boundaries on cards</span>}
+      {status && <span style={{ fontSize:11, fontFamily:"'Roboto Mono',monospace", color: status.startsWith("✓") ? "#64b67a" : status === "loading" ? "#f19b41" : "#e05a2b" }}>{status === "loading" ? "⏳ Parsing…" : status}</span>}
+      {!status && <span style={{ fontSize:10, color:"rgba(255,255,255,0.25)", fontFamily:"'Roboto Mono',monospace" }}>Upload the SANBI biomes shapefile (.zip with .shp/.dbf/.prj) to show real boundaries on cards</span>}
     </div>
   );
 }
@@ -3149,10 +3149,10 @@ function App() {
   ];
 
   return (
-    <div style={{ minHeight:"100vh", background:"#0a0d0f", color:"#e8eaed", fontFamily:"'DM Sans',sans-serif", opacity:animIn?1:0, transform:animIn?"none":"translateY(10px)", transition:"opacity 0.5s,transform 0.5s" }}>
+    <div style={{ minHeight:"100vh", background:"#0f1a14", color:"#f9fbfa", fontFamily:"'Roboto',sans-serif", opacity:animIn?1:0, transform:animIn?"none":"translateY(10px)", transition:"opacity 0.5s,transform 0.5s" }}>
       {cacheRestoring && <CacheRestoreScreen loaded={restoreProgress.loaded} total={restoreProgress.total} chunk={restoreProgress.chunk} chunks={restoreProgress.chunks} />}
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@400;500&display=swap');
         *{box-sizing:border-box;margin:0;padding:0}
         ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:99px}
         input::placeholder{color:rgba(255,255,255,0.25)}
@@ -3163,26 +3163,26 @@ function App() {
       `}</style>
 
       {/* ── Header ── */}
-      <div style={{ borderBottom:"1px solid rgba(255,255,255,0.07)", padding:"0 32px", display:"flex", alignItems:"center", justifyContent:"space-between", height:64, position:"sticky", top:0, background:"rgba(10,13,15,0.92)", backdropFilter:"blur(12px)", zIndex:100 }}>
+      <div style={{ borderBottom:"1px solid rgba(255,255,255,0.07)", padding:"0 32px", display:"flex", alignItems:"center", justifyContent:"space-between", height:64, position:"sticky", top:0, background:"rgba(15,26,20,0.95)", backdropFilter:"blur(12px)", zIndex:100 }}>
         <div style={{ display:"flex", alignItems:"center", gap:16 }}>
-          <div style={{ width:36, height:36, background:"linear-gradient(135deg,#4ade80,#22d3ee)", borderRadius:10, display:"flex", alignItems:"center", justifyContent:"center", fontSize:18 }}>🌿</div>
+          <div style={{ width:36, height:36, background:"linear-gradient(135deg,#64b67a,#64b67a)", borderRadius:10, display:"flex", alignItems:"center", justifyContent:"center", fontSize:18 }}>🌿</div>
           <div>
-            <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:800, fontSize:15, letterSpacing:"0.02em" }}>SABONET Digitization</div>
-            <div style={{ fontSize:11, color:"rgba(255,255,255,0.35)", fontFamily:"'DM Mono',monospace", letterSpacing:"0.06em" }}>SOUTH AFRICA · BIODIVERSITY HERITAGE</div>
+            <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:800, fontSize:15, letterSpacing:"0.02em" }}>NSCF Digitisation Dashboard</div>
+            <div style={{ fontSize:11, color:"rgba(255,255,255,0.35)", fontFamily:"'Roboto Mono',monospace", letterSpacing:"0.06em" }}>NATURAL SCIENCE COLLECTIONS FACILITY</div>
           </div>
         </div>
         <div style={{ display:"flex", alignItems:"center", gap:16 }}>
           <input ref={fileInputRef} type="file" accept=".csv,.txt,.tsv" onChange={handleCSVLoad} style={{ display:"none" }} />
-          <button type="button" onClick={() => fileInputRef.current?.click()} style={{ background:"rgba(255,255,255,0.06)", border:"1px solid rgba(255,255,255,0.12)", color:"rgba(255,255,255,0.7)", borderRadius:8, padding:"7px 16px", cursor:"pointer", fontSize:12, fontFamily:"'DM Mono',monospace", display:"flex", alignItems:"center", gap:7 }}>
+          <button type="button" onClick={() => fileInputRef.current?.click()} style={{ background:"rgba(255,255,255,0.06)", border:"1px solid rgba(255,255,255,0.12)", color:"rgba(255,255,255,0.7)", borderRadius:8, padding:"7px 16px", cursor:"pointer", fontSize:12, fontFamily:"'Roboto Mono',monospace", display:"flex", alignItems:"center", gap:7 }}>
             📂 {csvFilename ? csvFilename.slice(0,24)+(csvFilename.length>24?"…":"") : "Load GBIF CSV"}
           </button>
           <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-            <div style={{ width:8, height:8, borderRadius:"50%", background:scanDone?"#4ade80":scanning?"#f59e0b":"rgba(255,255,255,0.2)", animation:scanning?"pulse 1.5s infinite":"none" }} />
-            <span style={{ fontSize:12, color:"rgba(255,255,255,0.4)", fontFamily:"'DM Mono',monospace" }}>
+            <div style={{ width:8, height:8, borderRadius:"50%", background:scanDone?"#64b67a":scanning?"#f19b41":"rgba(255,255,255,0.2)", animation:scanning?"pulse 1.5s infinite":"none" }} />
+            <span style={{ fontSize:12, color:"rgba(255,255,255,0.4)", fontFamily:"'Roboto Mono',monospace" }}>
               {scanning ? `Scanning… ${fmt(totalFetched)} records` : scanDone ? `${fmt(totalFetched)} records loaded` : "Ready"}
             </span>
             {restoredFromCache && !scanning && (
-              <span style={{ fontSize:10, fontFamily:"'DM Mono',monospace", color:"#4ade80", background:"rgba(74,222,128,0.1)", border:"1px solid rgba(74,222,128,0.25)", borderRadius:4, padding:"2px 7px" }}>↺ restored</span>
+              <span style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"#64b67a", background:"rgba(74,222,128,0.1)", border:"1px solid rgba(74,222,128,0.25)", borderRadius:4, padding:"2px 7px" }}>↺ restored</span>
             )}
           </div>
         </div>
@@ -3195,9 +3195,9 @@ function App() {
           <div style={{ marginBottom:24, background:"rgba(255,255,255,0.03)", border:"1px solid rgba(255,255,255,0.08)", borderRadius:12, padding:"16px 24px" }}>
             <div style={{ display:"flex", justifyContent:"space-between", marginBottom:10 }}>
               <span style={{ fontSize:13, fontWeight:500 }}>{scanning?"Scanning all 16 SADC countries…":"Scan complete"}</span>
-              <span style={{ fontSize:12, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.4)" }}>{fmt(totalFetched)} / {fmt(totalKnown)} ({pct(totalFetched,totalKnown)}%)</span>
+              <span style={{ fontSize:12, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.4)" }}>{fmt(totalFetched)} / {fmt(totalKnown)} ({pct(totalFetched,totalKnown)}%)</span>
             </div>
-            <Bar value={totalFetched} max={totalKnown||1} color="linear-gradient(90deg,#4ade80,#22d3ee)" height={6} />
+            <Bar value={totalFetched} max={totalKnown||1} color="linear-gradient(90deg,#64b67a,#64b67a)" height={6} />
             <div style={{ marginTop:14, display:"flex", flexWrap:"wrap", gap:8 }}>
               {SADC_COUNTRIES.map(({ code, name }) => {
                 const s = countryStatus[code] || { status:"queued", fetched:0, total:0 };
@@ -3205,7 +3205,7 @@ function App() {
               })}
             </div>
             {scanning && (
-              <button type="button" onClick={handleStop} style={{ marginTop:14, background:"rgba(251,113,133,0.12)", border:"1px solid #fb718544", color:"#fb7185", borderRadius:8, padding:"7px 20px", cursor:"pointer", fontSize:12, fontFamily:"'DM Mono',monospace" }}>
+              <button type="button" onClick={handleStop} style={{ marginTop:14, background:"rgba(251,113,133,0.12)", border:"1px solid #e05a2b44", color:"#e05a2b", borderRadius:8, padding:"7px 20px", cursor:"pointer", fontSize:12, fontFamily:"'Roboto Mono',monospace" }}>
                 ■ Stop (keep loaded records)
               </button>
             )}
@@ -3218,7 +3218,7 @@ function App() {
         {/* ── Tabs ── */}
         <div style={{ display:"flex", gap:4, marginBottom:32, background:"rgba(255,255,255,0.04)", borderRadius:10, padding:4, width:"fit-content" }}>
           {TABS.map(t => (
-            <button type="button" key={t.id} onClick={() => { setTab(t.id); if (t.id === "map") setMapVisitCount(n => n + 1); }} style={{ padding:"8px 20px", borderRadius:7, border:"none", cursor:"pointer", fontFamily:"'DM Sans',sans-serif", fontSize:13, fontWeight:500, background:tab===t.id?"rgba(255,255,255,0.1)":"transparent", color:tab===t.id?"#e8eaed":"rgba(255,255,255,0.4)", transition:"all 0.15s" }}>
+            <button type="button" key={t.id} onClick={() => { setTab(t.id); if (t.id === "map") setMapVisitCount(n => n + 1); }} style={{ padding:"8px 20px", borderRadius:7, border:"none", cursor:"pointer", fontFamily:"'Roboto',sans-serif", fontSize:13, fontWeight:500, background:tab===t.id?"rgba(255,255,255,0.1)":"transparent", color:tab===t.id?"#f9fbfa":"rgba(255,255,255,0.4)", transition:"all 0.15s" }}>
               {t.label}
             </button>
           ))}
@@ -3230,47 +3230,47 @@ function App() {
             {!scanDone && !scanning && !csvLoading && (
               <div style={{ background:"rgba(96,165,250,0.06)", border:"1px solid rgba(96,165,250,0.2)", borderRadius:12, padding:"16px 24px", marginBottom:24, fontSize:13, color:"rgba(255,255,255,0.5)", display:"flex", alignItems:"center", gap:12 }}>
                 <span style={{ fontSize:18 }}>💡</span>
-                <span>Load a <strong style={{ color:"#a78bfa", cursor:"pointer" }} onClick={()=>fileInputRef.current?.click()}>GBIF CSV</strong> or go to <strong style={{ color:"#60a5fa", cursor:"pointer" }} onClick={()=>setTab("catalogue")}>GBIF Catalogue</strong> to run a live scan.</span>
+                <span>Load a <strong style={{ color:"#8275ab", cursor:"pointer" }} onClick={()=>fileInputRef.current?.click()}>GBIF CSV</strong> or go to <strong style={{ color:"#8275ab", cursor:"pointer" }} onClick={()=>setTab("catalogue")}>GBIF Catalogue</strong> to run a live scan.</span>
               </div>
             )}
             <div style={{ background:"linear-gradient(135deg,rgba(74,222,128,0.08),rgba(34,211,238,0.05))", border:"1px solid rgba(74,222,128,0.15)", borderRadius:16, padding:"32px 40px", marginBottom:24, display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:24 }}>
               <div>
-                <div style={{ fontSize:12, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.4)", letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:8 }}>
+                <div style={{ fontSize:12, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.4)", letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:8 }}>
                   SADC Digitization Coverage · {total > 0 ? `${fmt(total)} records` : "No data yet"}
                 </div>
-                <div style={{ fontFamily:"'Syne',sans-serif", fontSize:56, fontWeight:800, color:"#4ade80", lineHeight:1, letterSpacing:"-2px" }}>
+                <div style={{ fontFamily:"'Roboto',sans-serif", fontSize:56, fontWeight:800, color:"#64b67a", lineHeight:1, letterSpacing:"-2px" }}>
                   {total > 0 ? pct(digitized,total) : "—"}{total > 0 && <span style={{ fontSize:28, opacity:0.6 }}>%</span>}
                 </div>
                 <div style={{ fontSize:14, color:"rgba(255,255,255,0.5)", marginTop:8 }}>
                   {total > 0 ? `${fmt(digitized)} of ${fmt(total)} records have images` : "Load a CSV or run a scan"}
                 </div>
-                {total > 0 && <div style={{ marginTop:16, width:320 }}><Bar value={digitized} max={total} color="linear-gradient(90deg,#4ade80,#22d3ee)" height={10} /></div>}
+                {total > 0 && <div style={{ marginTop:16, width:320 }}><Bar value={digitized} max={total} color="linear-gradient(90deg,#64b67a,#64b67a)" height={10} /></div>}
               </div>
               <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:16, minWidth:260 }}>
                 {[
-                  { val:total>0?fmt(total):"—",        label:"Records",      color:"#60a5fa" },
-                  { val:total>0?instList.length:"—",    label:"Institutions", color:"#f59e0b" },
-                  { val:total>0?countryList.length:"—", label:"Countries",    color:"#a78bfa" },
-                  { val:total>0?fmt(needReview):"—",    label:"Needs Review", color:"#fb7185" },
+                  { val:total>0?fmt(total):"—",        label:"Records",      color:"#8275ab" },
+                  { val:total>0?instList.length:"—",    label:"Institutions", color:"#f19b41" },
+                  { val:total>0?countryList.length:"—", label:"Countries",    color:"#8275ab" },
+                  { val:total>0?fmt(needReview):"—",    label:"Needs Review", color:"#e05a2b" },
                 ].map(({ val, label, color }) => (
                   <div key={label} style={{ textAlign:"center" }}>
-                    <div style={{ fontSize:26, fontWeight:700, fontFamily:"'Syne',sans-serif", color }}>{val}</div>
-                    <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", fontFamily:"'DM Mono',monospace", textTransform:"uppercase" }}>{label}</div>
+                    <div style={{ fontSize:26, fontWeight:700, fontFamily:"'Roboto',sans-serif", color }}>{val}</div>
+                    <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", fontFamily:"'Roboto Mono',monospace", textTransform:"uppercase" }}>{label}</div>
                   </div>
                 ))}
               </div>
             </div>
             <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:16, marginBottom:24 }}>
-              <StatCard icon="🖼️" label="Image Coverage"     value={total>0?`${pct(withImg,total)}%`:"—"} sub={total>0?`${fmt(withImg)} of ${fmt(total)}`:"Scan to populate"} accent="#4ade80" />
-              <StatCard icon="🏛️" label="Institutions Found" value={total>0?instList.length:"—"}           sub="across SADC"     accent="#60a5fa" />
-              <StatCard icon="🌍" label="Countries Covered"  value={total>0?countryList.length:"—"}         sub="in current scan" accent="#f59e0b" />
-              <StatCard icon="🔍" label="Needs Review"       value={total>0?fmt(needReview):"—"}            sub="flagged records" accent="#fb7185" />
+              <StatCard icon="🖼️" label="Image Coverage"     value={total>0?`${pct(withImg,total)}%`:"—"} sub={total>0?`${fmt(withImg)} of ${fmt(total)}`:"Scan to populate"} accent="#64b67a" />
+              <StatCard icon="🏛️" label="Institutions Found" value={total>0?instList.length:"—"}           sub="across SADC"     accent="#8275ab" />
+              <StatCard icon="🌍" label="Countries Covered"  value={total>0?countryList.length:"—"}         sub="in current scan" accent="#f19b41" />
+              <StatCard icon="🔍" label="Needs Review"       value={total>0?fmt(needReview):"—"}            sub="flagged records" accent="#e05a2b" />
             </div>
             {total > 0 && basisList.length > 1 && (
               <div style={{ marginBottom:24, display:"flex", alignItems:"center", gap:12, flexWrap:"wrap" }}>
-                <span style={{ fontSize:12, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.4)", textTransform:"uppercase", letterSpacing:"0.08em" }}>Filter by record type:</span>
+                <span style={{ fontSize:12, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.4)", textTransform:"uppercase", letterSpacing:"0.08em" }}>Filter by record type:</span>
                 {[["all","All"], ["SPECIMENS","Specimens"], ...basisList.map(b=>[b.name,b.name.replace(/_/g," ")])].map(([val,label]) => (
-                  <button type="button" key={val} onClick={()=>setFBasis(val)} style={{ background:fBasis===val?"rgba(255,255,255,0.12)":"rgba(255,255,255,0.04)", border:`1px solid ${fBasis===val?"rgba(255,255,255,0.3)":"rgba(255,255,255,0.1)"}`, color:fBasis===val?"#e8eaed":"rgba(255,255,255,0.45)", borderRadius:7, padding:"6px 14px", cursor:"pointer", fontSize:12, fontFamily:"'DM Mono',monospace" }}>
+                  <button type="button" key={val} onClick={()=>setFBasis(val)} style={{ background:fBasis===val?"rgba(255,255,255,0.12)":"rgba(255,255,255,0.04)", border:`1px solid ${fBasis===val?"rgba(255,255,255,0.3)":"rgba(255,255,255,0.1)"}`, color:fBasis===val?"#f9fbfa":"rgba(255,255,255,0.45)", borderRadius:7, padding:"6px 14px", cursor:"pointer", fontSize:12, fontFamily:"'Roboto Mono',monospace" }}>
                     {label} {val !== "all" && val !== "SPECIMENS" && <span style={{ opacity:0.5 }}>({fmt(basisList.find(b=>b.name===val)?.total||0)})</span>}
                   </button>
                 ))}
@@ -3279,23 +3279,23 @@ function App() {
             {total > 0 && (
               <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:16, marginBottom:24 }}>
                 <div style={{ background:"rgba(251,113,133,0.06)", border:"1px solid rgba(251,113,133,0.2)", borderRadius:12, padding:"20px 24px" }}>
-                  <div style={{ fontSize:13, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.4)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:8 }}>🏷️ Type Specimens</div>
-                  <div style={{ fontFamily:"'Syne',sans-serif", fontSize:28, fontWeight:700, color:"#fb7185" }}>{fmt(typeSpecimenCount)}</div>
+                  <div style={{ fontSize:13, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.4)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:8 }}>🏷️ Type Specimens</div>
+                  <div style={{ fontFamily:"'Roboto',sans-serif", fontSize:28, fontWeight:700, color:"#e05a2b" }}>{fmt(typeSpecimenCount)}</div>
                   <div style={{ fontSize:12, color:"rgba(255,255,255,0.35)", marginTop:4 }}>{fmt(typesWithoutImg)} without images — highest priority</div>
-                  {typeSpecimenCount > 0 && <div style={{ marginTop:10 }}><Bar value={typeSpecimenCount-typesWithoutImg} max={typeSpecimenCount} color="#fb7185" height={5} /></div>}
+                  {typeSpecimenCount > 0 && <div style={{ marginTop:10 }}><Bar value={typeSpecimenCount-typesWithoutImg} max={typeSpecimenCount} color="#e05a2b" height={5} /></div>}
                 </div>
                 <div style={{ background:"rgba(167,139,250,0.06)", border:"1px solid rgba(167,139,250,0.2)", borderRadius:12, padding:"20px 24px" }}>
-                  <div style={{ fontSize:13, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.4)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:8 }}>🌐 No Coordinates</div>
-                  <div style={{ fontFamily:"'Syne',sans-serif", fontSize:28, fontWeight:700, color:"#a78bfa" }}>{fmt(noCoords)}</div>
+                  <div style={{ fontSize:13, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.4)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:8 }}>🌐 No Coordinates</div>
+                  <div style={{ fontFamily:"'Roboto',sans-serif", fontSize:28, fontWeight:700, color:"#8275ab" }}>{fmt(noCoords)}</div>
                   <div style={{ fontSize:12, color:"rgba(255,255,255,0.35)", marginTop:4 }}>{pct(noCoords,total)}% of records need georeferencing</div>
-                  {total > 0 && <div style={{ marginTop:10 }}><Bar value={total-noCoords} max={total} color="#a78bfa" height={5} /></div>}
+                  {total > 0 && <div style={{ marginTop:10 }}><Bar value={total-noCoords} max={total} color="#8275ab" height={5} /></div>}
                 </div>
                 <div style={{ background:"rgba(34,211,238,0.06)", border:"1px solid rgba(34,211,238,0.2)", borderRadius:12, padding:"20px 24px" }}>
-                  <div style={{ fontSize:13, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.4)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:8 }}>🧬 Kingdoms</div>
+                  <div style={{ fontSize:13, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.4)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:8 }}>🧬 Kingdoms</div>
                   <div style={{ display:"flex", flexDirection:"column", gap:6, marginTop:4 }}>
                     {kingdomList.slice(0,4).map((k,i) => (
                       <div key={k.name} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", fontSize:12 }}>
-                        <span style={{ color:PALETTE[i], fontFamily:"'DM Mono',monospace" }}>{k.name}</span>
+                        <span style={{ color:PALETTE[i], fontFamily:"'Roboto Mono',monospace" }}>{k.name}</span>
                         <span style={{ color:"rgba(255,255,255,0.4)" }}>{fmt(k.total)} · {pct(k.withImage,k.total)}% img</span>
                       </div>
                     ))}
@@ -3313,15 +3313,15 @@ function App() {
             {!scanDone && !csvLoading && (
               <div style={{ textAlign:"center", padding:"80px 0" }}>
                 <div style={{ fontSize:48, marginBottom:16 }}>🔗</div>
-                <div style={{ fontFamily:"'Syne',sans-serif", fontSize:24, fontWeight:700, marginBottom:12 }}>
+                <div style={{ fontFamily:"'Roboto',sans-serif", fontSize:24, fontWeight:700, marginBottom:12 }}>
                   {scanning ? "Scan in progress…" : "Full SADC Scan"}
                 </div>
                 <div style={{ fontSize:14, color:"rgba(255,255,255,0.4)", maxWidth:480, margin:"0 auto 32px", lineHeight:1.7 }}>
                   {scanning ? "Fetching records from GBIF — progress shown above."
-                    : <span>Load a <strong style={{ color:"#a78bfa", cursor:"pointer" }} onClick={()=>fileInputRef.current?.click()}>GBIF CSV</strong> or run a live scan across all 16 SADC countries.</span>}
+                    : <span>Load a <strong style={{ color:"#8275ab", cursor:"pointer" }} onClick={()=>fileInputRef.current?.click()}>GBIF CSV</strong> or run a live scan across all 16 SADC countries.</span>}
                 </div>
                 {!scanning && (
-                  <button type="button" onClick={handleStart} style={{ background:"linear-gradient(135deg,#4ade80,#22d3ee)", color:"#0a0d0f", border:"none", borderRadius:10, padding:"14px 40px", fontSize:14, fontWeight:700, fontFamily:"'Syne',sans-serif", cursor:"pointer" }}>
+                  <button type="button" onClick={handleStart} style={{ background:"linear-gradient(135deg,#64b67a,#64b67a)", color:"#0f1a14", border:"none", borderRadius:10, padding:"14px 40px", fontSize:14, fontWeight:700, fontFamily:"'Roboto',sans-serif", cursor:"pointer" }}>
                     → Start Full Scan (all 16 countries)
                   </button>
                 )}
@@ -3330,24 +3330,24 @@ function App() {
             {scanDone && (
               <>
                 <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:12, marginBottom:20 }}>
-                  <StatCard icon="📋" label="Total Records" value={fmt(total)}     accent="#60a5fa" />
-                  <StatCard icon="✅" label="Digitized"     value={fmt(digitized)} accent="#4ade80" />
-                  <StatCard icon="🖼️" label="With Images"  value={fmt(withImg)} sub={`${pct(withImg,total)}% coverage`} accent="#a78bfa" />
-                  <StatCard icon="⏳" label="Pending"       value={fmt(total-digitized-needReview)} accent="#f59e0b" />
+                  <StatCard icon="📋" label="Total Records" value={fmt(total)}     accent="#8275ab" />
+                  <StatCard icon="✅" label="Digitized"     value={fmt(digitized)} accent="#64b67a" />
+                  <StatCard icon="🖼️" label="With Images"  value={fmt(withImg)} sub={`${pct(withImg,total)}% coverage`} accent="#8275ab" />
+                  <StatCard icon="⏳" label="Pending"       value={fmt(total-digitized-needReview)} accent="#f19b41" />
                 </div>
                 <div style={{ display:"flex", gap:12, marginBottom:16, flexWrap:"wrap", alignItems:"center" }}>
                   <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search catalogue no. or taxon…"
-                    style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:8, padding:"9px 16px", color:"#e8eaed", fontSize:13, fontFamily:"'DM Mono',monospace", width:280 }} />
-                  <select value={fStatus} onChange={e=>setFStatus(e.target.value)} style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:8, padding:"9px 14px", color:"#e8eaed", fontSize:13, fontFamily:"'DM Mono',monospace", cursor:"pointer" }}>
+                    style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:8, padding:"9px 16px", color:"#f9fbfa", fontSize:13, fontFamily:"'Roboto Mono',monospace", width:280 }} />
+                  <select value={fStatus} onChange={e=>setFStatus(e.target.value)} style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:8, padding:"9px 14px", color:"#f9fbfa", fontSize:13, fontFamily:"'Roboto Mono',monospace", cursor:"pointer" }}>
                     {[["all","All Status"],["digitized","Digitized"],["pending","Pending"],["needs_review","Needs Review"]].map(([v,l])=><option key={v} value={v} style={{ background:"#1a1e24" }}>{l}</option>)}
                   </select>
-                  <select value={fInst} onChange={e=>setFInst(e.target.value)} style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:8, padding:"9px 14px", color:"#e8eaed", fontSize:13, fontFamily:"'DM Mono',monospace", cursor:"pointer" }}>
+                  <select value={fInst} onChange={e=>setFInst(e.target.value)} style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:8, padding:"9px 14px", color:"#f9fbfa", fontSize:13, fontFamily:"'Roboto Mono',monospace", cursor:"pointer" }}>
                     {[["all","All Institutions"],...instList.slice(0,30).map(i=>[i.code,i.code])].map(([v,l])=><option key={v} value={v} style={{ background:"#1a1e24" }}>{l}</option>)}
                   </select>
-                  <span style={{ marginLeft:"auto", fontSize:12, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)" }}>{fmt(filtered.length)} / {fmt(total)} shown</span>
+                  <span style={{ marginLeft:"auto", fontSize:12, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)" }}>{fmt(filtered.length)} / {fmt(total)} shown</span>
                 </div>
                 <div style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:12, overflow:"hidden" }}>
-                  <div style={{ display:"grid", gridTemplateColumns:"1.2fr 2fr 1.2fr 1fr 1fr 0.7fr 1fr", padding:"12px 20px", borderBottom:"1px solid rgba(255,255,255,0.07)", fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.35)", textTransform:"uppercase", letterSpacing:"0.08em" }}>
+                  <div style={{ display:"grid", gridTemplateColumns:"1.2fr 2fr 1.2fr 1fr 1fr 0.7fr 1fr", padding:"12px 20px", borderBottom:"1px solid rgba(255,255,255,0.07)", fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.35)", textTransform:"uppercase", letterSpacing:"0.08em" }}>
                     {["Cat. No.","Taxon","Family","Institution","Year","Imgs","Status"].map(h=><div key={h}>{h}</div>)}
                   </div>
                   {filtered.length === 0 && <div style={{ textAlign:"center", padding:"40px", color:"rgba(255,255,255,0.3)", fontSize:13 }}>No records match.</div>}
@@ -3357,17 +3357,17 @@ function App() {
                       onMouseEnter={e=>{ if(selected?.catNum!==r.catNum) e.currentTarget.style.background="rgba(255,255,255,0.03)"; }}
                       onMouseLeave={e=>{ e.currentTarget.style.background=selected?.catNum===r.catNum?"rgba(74,222,128,0.05)":"transparent"; }}
                     >
-                      <div style={{ fontFamily:"'DM Mono',monospace", fontSize:12, color:"#60a5fa" }}>{r.catNum}</div>
+                      <div style={{ fontFamily:"'Roboto Mono',monospace", fontSize:12, color:"#8275ab" }}>{r.catNum}</div>
                       <div style={{ fontStyle:"italic" }}>{r.taxon}</div>
                       <div style={{ color:"rgba(255,255,255,0.55)", fontSize:12 }}>{r.family}</div>
-                      <div style={{ color:"rgba(255,255,255,0.55)", fontFamily:"'DM Mono',monospace", fontSize:12 }}>{r.institution}</div>
-                      <div style={{ color:"rgba(255,255,255,0.4)", fontFamily:"'DM Mono',monospace", fontSize:12 }}>{r.year}</div>
+                      <div style={{ color:"rgba(255,255,255,0.55)", fontFamily:"'Roboto Mono',monospace", fontSize:12 }}>{r.institution}</div>
+                      <div style={{ color:"rgba(255,255,255,0.4)", fontFamily:"'Roboto Mono',monospace", fontSize:12 }}>{r.year}</div>
                       <ImgCell hasImage={r.hasImage} count={r.imageCount} />
                       <StatusBadge status={r.status} />
                     </div>
                   ))}
                   {filtered.length > 500 && (
-                    <div style={{ padding:"14px 20px", fontSize:12, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.3)", textAlign:"center", borderTop:"1px solid rgba(255,255,255,0.06)" }}>
+                    <div style={{ padding:"14px 20px", fontSize:12, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)", textAlign:"center", borderTop:"1px solid rgba(255,255,255,0.06)" }}>
                       Showing 500 of {fmt(filtered.length)} — use filters to narrow down.
                     </div>
                   )}
@@ -3376,21 +3376,21 @@ function App() {
                   <div style={{ marginTop:16, background:"rgba(74,222,128,0.04)", border:"1px solid rgba(74,222,128,0.2)", borderRadius:12, padding:"24px", animation:"fadeUp 0.2s ease" }}>
                     <div style={{ display:"flex", justifyContent:"space-between", marginBottom:16 }}>
                       <div>
-                        <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:18, fontStyle:"italic" }}>{selected.taxon}</div>
-                        <div style={{ fontFamily:"'DM Mono',monospace", fontSize:12, color:"#60a5fa", marginTop:4 }}>{selected.catNum}</div>
+                        <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:18, fontStyle:"italic" }}>{selected.taxon}</div>
+                        <div style={{ fontFamily:"'Roboto Mono',monospace", fontSize:12, color:"#8275ab", marginTop:4 }}>{selected.catNum}</div>
                       </div>
-                      <button type="button" onClick={()=>setSelected(null)} style={{ background:"rgba(255,255,255,0.08)", border:"none", color:"#e8eaed", borderRadius:6, padding:"4px 12px", cursor:"pointer", fontSize:13 }}>✕</button>
+                      <button type="button" onClick={()=>setSelected(null)} style={{ background:"rgba(255,255,255,0.08)", border:"none", color:"#f9fbfa", borderRadius:6, padding:"4px 12px", cursor:"pointer", fontSize:13 }}>✕</button>
                     </div>
                     <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:16, marginBottom:16 }}>
                       {[["Family",selected.family],["Institution",selected.institution],["Collector",selected.collector],["Year",selected.year],["Locality",selected.locality],["Images",selected.imageCount||"None"]].map(([k,v])=>(
                         <div key={k}>
-                          <div style={{ fontSize:10, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.35)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:4 }}>{k}</div>
+                          <div style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.35)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:4 }}>{k}</div>
                           <div style={{ fontSize:14 }}>{v}</div>
                         </div>
                       ))}
                     </div>
                     <a href={`https://www.gbif.org/occurrence/${selected.gbifKey}`} target="_blank" rel="noopener noreferrer"
-                      style={{ background:"#4ade8022", border:"1px solid #4ade8044", color:"#4ade80", borderRadius:7, padding:"8px 18px", fontSize:12, fontFamily:"'DM Mono',monospace", textDecoration:"none" }}>
+                      style={{ background:"#64b67a22", border:"1px solid #64b67a44", color:"#64b67a", borderRadius:7, padding:"8px 18px", fontSize:12, fontFamily:"'Roboto Mono',monospace", textDecoration:"none" }}>
                       View on GBIF ↗
                     </a>
                   </div>
@@ -3416,17 +3416,17 @@ function App() {
             ) : (() => {
               const BIOME_META = {
                 "Fynbos":                    { icon:"🌸", desc:"One of the world's 6 floral kingdoms. Extraordinarily diverse, highly endemic.", grad:"135deg,#1d4ed818,#3b82f610", mapColor:"#2563eb" },
-                "Succulent Karoo":           { icon:"🌵", desc:"Most diverse succulent flora on earth. Winter rainfall semi-desert.", grad:"135deg,#d9770618,#f9731610", mapColor:"#ea580c" },
+                "Succulent Karoo":           { icon:"🌵", desc:"Most diverse succulent flora on earth. Winter rainfall semi-desert.", grad:"135deg,#d9770618,#f19b4110", mapColor:"#ea580c" },
                 "Nama-Karoo":               { icon:"🏜️", desc:"Vast semi-arid shrubland. Harsh summers, cold winters.", grad:"135deg,#db268618,#ec489910", mapColor:"#db2777" },
-                "Bushveld/Savanna":          { icon:"🦁", desc:"Tree-dotted grasslands spanning the north. Rich in megafauna.", grad:"135deg,#a1620718,#d9770618", mapColor:"#f59e0b" },
+                "Bushveld/Savanna":          { icon:"🦁", desc:"Tree-dotted grasslands spanning the north. Rich in megafauna.", grad:"135deg,#a1620718,#d9770618", mapColor:"#f19b41" },
                 "Grassland":                 { icon:"🌾", desc:"High-altitude plateau. Most transformed biome — critically threatened.", grad:"135deg,#15803d18,#22c55e10", mapColor:"#16a34a" },
                 "Albany Thicket":            { icon:"🌿", desc:"Dense semi-arid thicket. Eastern Cape endemic species hotspot.", grad:"135deg,#0e749618,#06b6d410", mapColor:"#0891b2" },
-                "Indian Ocean Coastal Belt": { icon:"🌴", desc:"Subtropical coastal strip along KZN. High species turnover.", grad:"135deg,#7c3aed18,#a78bfa10", mapColor:"#7c3aed" },
-                "Forests":                   { icon:"🌳", desc:"Afromontane and coastal forests. Ancient refugia, high canopy cover.", grad:"135deg,#16653418,#4ade8010", mapColor:"#166534" },
-                "Coastal/Marine":            { icon:"🐚", desc:"Intertidal zones, kelp beds, estuaries along both coasts.", grad:"135deg,#1e3a8a18,#60a5fa10", mapColor:"#1d4ed8" },
+                "Indian Ocean Coastal Belt": { icon:"🌴", desc:"Subtropical coastal strip along KZN. High species turnover.", grad:"135deg,#7c3aed18,#8275ab10", mapColor:"#7c3aed" },
+                "Forests":                   { icon:"🌳", desc:"Afromontane and coastal forests. Ancient refugia, high canopy cover.", grad:"135deg,#16653418,#64b67a10", mapColor:"#166534" },
+                "Coastal/Marine":            { icon:"🐚", desc:"Intertidal zones, kelp beds, estuaries along both coasts.", grad:"135deg,#1e3a8a18,#8275ab10", mapColor:"#1d4ed8" },
                 "Other / Unknown":           { icon:"❓", desc:"Locality text insufficient for biome classification.", grad:"135deg,#ffffff08,#ffffff04", mapColor:"#6b7280" },
               };
-              const kColors = { Plantae:"#4ade80",Animalia:"#60a5fa",Fungi:"#f59e0b",Chromista:"#e879f9","Bacteria/Archaea":"#fb7185",Other:"#94a3b8" };
+              const kColors = { Plantae:"#64b67a",Animalia:"#8275ab",Fungi:"#f19b41",Chromista:"#8275ab","Bacteria/Archaea":"#e05a2b",Other:"#787a7c" };
               const maxTotal = Math.max(...biomeList.map(b=>b.total), 1);
 
               // Build kingdom breakdown per biome
@@ -3442,7 +3442,7 @@ function App() {
                 <div>
                   {/* Hero stacked bar — all biomes at a glance */}
                   <div style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:14, padding:"24px 28px", marginBottom:28 }}>
-                    <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:15, marginBottom:4 }}>Biome Coverage at a Glance</div>
+                    <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:15, marginBottom:4 }}>Biome Coverage at a Glance</div>
                     <div style={{ fontSize:12, color:"rgba(255,255,255,0.3)", marginBottom:20 }}>All records classified from locality text · width = record count · colour fill = % imaged</div>
                     <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
                       {biomeList.filter(b=>b.total>0).map((b,i) => {
@@ -3460,7 +3460,7 @@ function App() {
                               {/* Fill — imaged portion */}
                               <div style={{ position:"absolute", left:0, top:0, height:"100%", width:`${widthPct * imgPct/100}%`, background:col, borderRadius:6, opacity:0.85, transition:"width 0.6s ease" }}/>
                             </div>
-                            <div style={{ width:120, display:"flex", gap:10, justifyContent:"flex-end", fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.35)", flexShrink:0 }}>
+                            <div style={{ width:120, display:"flex", gap:10, justifyContent:"flex-end", fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.35)", flexShrink:0 }}>
                               <span style={{ color:col }}>{pct(b.withImage,b.total)}%</span>
                               <span>{fmt(b.total)}</span>
                             </div>
@@ -3500,7 +3500,7 @@ function App() {
 
                   {/* Country coverage — now a horizontal card row */}
                   <div style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:14, padding:"24px 28px", marginBottom:24 }}>
-                    <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:15, marginBottom:16 }}>Coverage by Country</div>
+                    <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:15, marginBottom:16 }}>Coverage by Country</div>
                     <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(180px,1fr))", gap:12 }}>
                       {countryList.map((c,i) => {
                         const col    = PALETTE[(i+4)%PALETTE.length];
@@ -3509,7 +3509,7 @@ function App() {
                           <div key={c.name} style={{ background:"rgba(255,255,255,0.03)", border:`1px solid ${col}22`, borderRadius:10, padding:"14px 16px" }}>
                             <div style={{ fontSize:13, fontWeight:600, marginBottom:8 }}>{c.name}</div>
                             <div style={{ marginBottom:6 }}><Bar value={c.withImage} max={c.total} color={col} height={5}/></div>
-                            <div style={{ display:"flex", justifyContent:"space-between", fontSize:11, fontFamily:"'DM Mono',monospace", color:"rgba(255,255,255,0.35)" }}>
+                            <div style={{ display:"flex", justifyContent:"space-between", fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.35)" }}>
                               <span style={{ color:col }}>{pct(c.withImage,c.total)}%</span>
                               <span>{fmt(c.total)} rec</span>
                             </div>
@@ -3521,15 +3521,15 @@ function App() {
 
                   {/* Priorities */}
                   <div style={{ background:"rgba(167,139,250,0.05)", border:"1px solid rgba(167,139,250,0.2)", borderRadius:12, padding:"24px" }}>
-                    <div style={{ fontFamily:"'Syne',sans-serif", fontWeight:700, fontSize:15, color:"#a78bfa", marginBottom:16 }}>💡 Scan-Derived Priorities</div>
+                    <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:15, color:"#8275ab", marginBottom:16 }}>💡 Scan-Derived Priorities</div>
                     <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
                       {[
-                        needReview>0 ? { tag:"MED", color:"#f59e0b", text:`${fmt(needReview)} records flagged with data quality issues — assign QC review.` } : null,
-                        { tag:"LOW",  color:"#60a5fa", text:"Consider retroactive georeferencing for records with locality text but no coordinates." },
-                        { tag:"IDEA", color:"#4ade80", text:"Citizen science image-tagging campaigns (e.g. DigiVol model) could accelerate image-to-record matching." },
+                        needReview>0 ? { tag:"MED", color:"#f19b41", text:`${fmt(needReview)} records flagged with data quality issues — assign QC review.` } : null,
+                        { tag:"LOW",  color:"#8275ab", text:"Consider retroactive georeferencing for records with locality text but no coordinates." },
+                        { tag:"IDEA", color:"#64b67a", text:"Citizen science image-tagging campaigns (e.g. DigiVol model) could accelerate image-to-record matching." },
                       ].filter(Boolean).map((s,idx)=>(
                         <div key={idx} style={{ display:"flex", gap:14, alignItems:"flex-start" }}>
-                          <span style={{ background:s.color+"22", color:s.color, border:`1px solid ${s.color}44`, borderRadius:6, padding:"2px 8px", fontSize:10, fontFamily:"'DM Mono',monospace", whiteSpace:"nowrap", marginTop:1 }}>{s.tag}</span>
+                          <span style={{ background:s.color+"22", color:s.color, border:`1px solid ${s.color}44`, borderRadius:6, padding:"2px 8px", fontSize:10, fontFamily:"'Roboto Mono',monospace", whiteSpace:"nowrap", marginTop:1 }}>{s.tag}</span>
                           <span style={{ fontSize:13, color:"rgba(255,255,255,0.7)", lineHeight:1.6 }}>{s.text}</span>
                         </div>
                       ))}
