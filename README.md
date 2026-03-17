@@ -175,7 +175,7 @@ The **📷 Digitisation** tab loads automatically from the linked Google Sheet. 
 - Check that nothing else is using port 3000 — if so, stop it with `kill <PID>` (macOS) or end the process in Task Manager (Windows)
 
 **404 on csvWorker.js**
-- Make sure `csvWorker.js` is inside the `public/` folder, not the root
+- Make sure `csvWorker.js` is inside the `public/` folder, not the root (Double check this, because the file is currently inthe root and not in a public folder... no 404 issues yet)
 
 **Google Sheet not loading**
 - The sheet must be set to "Anyone with the link can view" in Google Sheets sharing settings
