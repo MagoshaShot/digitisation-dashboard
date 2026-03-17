@@ -2457,6 +2457,12 @@ function getCatalogueNumber(title) {
   return part || null;
 }
 
+// Normalize a catalogue number for fuzzy matching: strip non-alphanumeric, lowercase.
+// e.g. "SAM-HYM-A123456" → "samhyma123456"
+function normalizeCatNum(s) {
+  return s ? s.replace(/[^a-z0-9]/gi, "").toLowerCase() : "";
+}
+
 function getFileExt(title) {
   if (!title) return "";
   const parts = title.split(".");
@@ -2539,7 +2545,7 @@ const STATUS_META = {
   incomplete:      { label:"Incomplete",     color:"#94a3b8", icon:"○" },
 };
 
-function DigitisationTrackerTab() {
+function DigitisationTrackerTab({ gbifRecords = [] }) {
   const [rows,        setRows       ] = useState([]);
   const [loading,     setLoading    ] = useState(false);
   const [error,       setError      ] = useState(null);
@@ -2550,6 +2556,20 @@ function DigitisationTrackerTab() {
   const [search,      setSearch     ] = useState("");
   const [expandedDS,  setExpandedDS ] = useState({});
   const [expandedSet, setExpandedSet] = useState(null);
+
+  // Build a normalized catalogue-number → gbifKey map from loaded GBIF records.
+  // normalizeCatNum strips non-alphanumeric chars and lowercases so minor format
+  // differences (dashes, spaces, case) are ignored.
+  const gbifIndex = useMemo(() => {
+    const map = new Map();
+    gbifRecords.forEach(r => {
+      if (r.catNum && r.catNum !== "—") {
+        const key = normalizeCatNum(r.catNum);
+        if (key && !map.has(key)) map.set(key, r.gbifKey || r.key);
+      }
+    });
+    return map;
+  }, [gbifRecords]);
 
   async function fetchSheet() {
     setLoading(true); setError(null);
@@ -2580,7 +2600,11 @@ function DigitisationTrackerTab() {
   [collections]);
 
   const stats = useMemo(() => {
-    const totalSpecimens = allCollections.reduce((s, col) => s + Object.keys(col.specimens).length, 0);
+    const allSpecimens = allCollections.flatMap(col => Object.values(col.specimens));
+    const totalSpecimens = allSpecimens.length;
+    const onGbif = gbifIndex.size > 0
+      ? allSpecimens.filter(s => gbifIndex.has(normalizeCatNum(s.catNum))).length
+      : null; // null = no GBIF data loaded yet
     return {
       total:         allCollections.length,
       complete:      allCollections.filter(c => c.status === "complete").length,
@@ -2588,8 +2612,9 @@ function DigitisationTrackerTab() {
       missingAssets: allCollections.filter(c => c.status === "missing_assets").length,
       totalSpecimens,
       published:     allCollections.filter(c => c.gbifPublished).length,
+      onGbif,
     };
-  }, [allCollections]);
+  }, [allCollections, gbifIndex]);
 
   // Filter collections by dataset, status, and search (search checks any specimen catNum)
   const filteredCollections = useMemo(() => allCollections.filter(col => {
@@ -2630,17 +2655,22 @@ function DigitisationTrackerTab() {
       )}
 
       {/* ── Summary stat cards ── */}
-      <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:14, marginBottom:24 }}>
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(5,1fr)", gap:14, marginBottom:24 }}>
         {[
           { icon:"📁", label:"Collections",      val:stats.total,          color:"#f9fbfa" },
           { icon:"✅", label:"Complete Bundles", val:stats.complete,       color:"#64b67a" },
           { icon:"🔬", label:"Total Specimens",  val:stats.totalSpecimens, color:"#8275ab" },
           { icon:"⚠️", label:"Missing CSV",      val:stats.missingCSV,    color:"#f19b41" },
-        ].map(({ icon, label, val, color }) => (
+          { icon:"🌐", label:"Found on GBIF",    val:stats.onGbif,         color:"#4aade8", noData: stats.onGbif === null },
+        ].map(({ icon, label, val, color, noData }) => (
           <div key={label} style={{ background:"rgba(255,255,255,0.03)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:12, padding:"18px 20px" }}>
             <div style={{ fontSize:20, marginBottom:6 }}>{icon}</div>
-            <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:26, color }}>{val}</div>
-            <div style={{ fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.35)", marginTop:3, textTransform:"uppercase", letterSpacing:"0.06em" }}>{label}</div>
+            <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:26, color: noData ? "rgba(255,255,255,0.2)" : color }}>
+              {noData ? "—" : val}
+            </div>
+            <div style={{ fontSize:11, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.35)", marginTop:3, textTransform:"uppercase", letterSpacing:"0.06em" }}>
+              {label}{noData ? <span style={{ display:"block", fontSize:9, marginTop:2, color:"rgba(255,255,255,0.2)" }}>Load GBIF data first</span> : null}
+            </div>
           </div>
         ))}
       </div>
@@ -2750,7 +2780,7 @@ function DigitisationTrackerTab() {
       ) : (
         <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
           {filteredCollections.map((col, ci) => {
-            const colOpen       = expandedDS[col.id] !== false; // default open
+            const colOpen       = expandedDS[col.id] === true; // default collapsed
             const specimenList  = Object.values(col.specimens).sort((a,b) => a.catNum.localeCompare(b.catNum));
             const sm            = STATUS_META[col.status];
             const totalImages   = specimenList.reduce((s,sp) => s + sp.images.length, 0);
@@ -2800,7 +2830,7 @@ function DigitisationTrackerTab() {
 
                     {/* Column headers */}
                     <div style={{ display:"grid", gridTemplateColumns:"1.6fr 0.8fr 0.8fr 0.8fr 1fr", padding:"8px 22px", borderBottom:"1px solid rgba(255,255,255,0.06)", fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.25)", textTransform:"uppercase", letterSpacing:"0.07em", background:"rgba(0,0,0,0.15)" }}>
-                      {["Catalogue No.","Images","PDFs","GBIF","Files"].map(h => <div key={h}>{h}</div>)}
+                      {["Catalogue No.","Images","PDFs","On GBIF","Files"].map(h => <div key={h}>{h}</div>)}
                     </div>
 
                     {specimenList.map((s, i) => {
@@ -2818,9 +2848,29 @@ function DigitisationTrackerTab() {
                             <div style={{ fontFamily:"'Roboto Mono',monospace", fontSize:11, color: s.pdfs.length > 0 ? "#8275ab" : "rgba(255,255,255,0.2)" }}>
                               {s.pdfs.length > 0 ? `✓ ${s.pdfs.length}` : "—"}
                             </div>
-                            <div style={{ fontFamily:"'Roboto Mono',monospace", fontSize:11, color: col.gbifPublished ? "#8275ab" : "rgba(255,255,255,0.2)" }}>
-                              {col.gbifPublished ? "🌐" : "—"}
-                            </div>
+                            {(() => {
+                              const normKey = normalizeCatNum(s.catNum);
+                              const gbifKey = gbifIndex.get(normKey);
+                              if (gbifIndex.size === 0) {
+                                // No GBIF data loaded — fall back to collection-level flag
+                                return (
+                                  <div style={{ fontFamily:"'Roboto Mono',monospace", fontSize:11, color: col.gbifPublished ? "#8275ab" : "rgba(255,255,255,0.2)" }}>
+                                    {col.gbifPublished ? "🌐" : "—"}
+                                  </div>
+                                );
+                              }
+                              return gbifKey ? (
+                                <a href={`https://www.gbif.org/occurrence/${gbifKey}`} target="_blank" rel="noopener noreferrer"
+                                  onClick={e => e.stopPropagation()}
+                                  style={{ fontFamily:"'Roboto Mono',monospace", fontSize:11, color:"#4aade8", textDecoration:"none", display:"flex", alignItems:"center", gap:3 }}
+                                  title="Found on GBIF — click to view occurrence">
+                                  ✓ GBIF
+                                </a>
+                              ) : (
+                                <div style={{ fontFamily:"'Roboto Mono',monospace", fontSize:11, color:"rgba(255,255,255,0.18)" }}
+                                  title="Not found in loaded GBIF data">—</div>
+                              );
+                            })()}
                             <div style={{ fontSize:10, color:"rgba(255,255,255,0.3)", fontFamily:"'Roboto Mono',monospace" }}>
                               {isOpen ? "▲ hide" : `▼ ${s.rows.length} file${s.rows.length !== 1 ? "s" : ""}`}
                             </div>
@@ -3559,7 +3609,7 @@ function App() {
         {tab === "priority" && <PriorityTab records={safeRecords} scanDone={scanDone} />}
 
         {/* ══ DIGITISATION TRACKER ══ */}
-        {tab === "digtracker" && <DigitisationTrackerTab />}
+        {tab === "digtracker" && <DigitisationTrackerTab gbifRecords={safeRecords} />}
 
       </div>
     </div>
