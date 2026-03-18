@@ -2425,8 +2425,88 @@ function BiomeFlipCard({ b, meta, col, imgPct, r, circ, kBreak, kTotal, topK, kC
 
 
 // ─── Digitisation Tracker ────────────────────────────────────────────────────
-const SHEET_ID   = "13Ib7VQZi2eHHJPONTn-dvgIu0cpoTWPURzODhY54tJA";
-const SHEET_NAME = "zoological_specimens_iziko";
+const SHEET_ID             = "13Ib7VQZi2eHHJPONTn-dvgIu0cpoTWPURzODhY54tJA";
+const SHEET_NAME           = "zoological_specimens_iziko";
+const TEMPLATE_SHEET_NAME  = "dataset_template";
+
+// ── Asset-level metadata scoring (fields on each digitisation row) ────────────
+const ASSET_CORE_FIELDS = ["identifier", "type", "format", "creator", "licence", "rightsHolder"];
+const ASSET_EXT_FIELDS  = ["description", "created", "publisher", "references", "persistentIdentifier"];
+
+// Score a specimen by checking whether each field is filled in any of its rows.
+function scoreAssetMetadata(specimen) {
+  const rows = specimen.rows || [];
+  if (rows.length === 0) return null;
+  const has = f => rows.some(r => r[f] && r[f].trim());
+  const coreScore = ASSET_CORE_FIELDS.filter(has).length;
+  const extScore  = ASSET_EXT_FIELDS.filter(has).length;
+  const total  = ASSET_CORE_FIELDS.length + ASSET_EXT_FIELDS.length;
+  const filled = coreScore + extScore;
+  const pct    = Math.round((filled / total) * 100);
+  let status;
+  if (filled === 0)                                  status = "not_started";
+  else if (coreScore < ASSET_CORE_FIELDS.length)     status = "in_progress";
+  else if (pct < 80)                                 status = "partial";
+  else if (pct < 100)                                status = "nearly_complete";
+  else                                               status = "complete";
+  return { pct, filled, total, coreScore, coreTotal: ASSET_CORE_FIELDS.length, status };
+}
+
+// Core fields must all be filled to pass the baseline; extended fields add depth.
+const METADATA_CORE_FIELDS = [
+  "title", "description", "creator", "license", "rights",
+  "institutions", "primaryContactName", "primaryContactEmail",
+];
+const METADATA_EXTENDED_FIELDS = [
+  "doi", "url", "publicShortDescription", "publicDescription",
+  "technicalDescription", "dataQualityDescription", "methodsDescription",
+  "purpose", "citation",
+];
+
+const METADATA_STATUS_META = {
+  not_started:      { label: "Not Started",     color: "#94a3b8", icon: "○" },
+  in_progress:      { label: "In Progress",     color: "#f19b41", icon: "◑" },
+  partial:          { label: "Partial",          color: "#60a5fa", icon: "◑" },
+  nearly_complete:  { label: "Nearly Complete",  color: "#a3e635", icon: "◕" },
+  complete:         { label: "Complete",         color: "#64b67a", icon: "●" },
+};
+
+function scoreMetadata(row) {
+  if (!row) return null; // collection not in template at all
+  const coreScore = METADATA_CORE_FIELDS.filter(f => row[f] && row[f].trim()).length;
+  const extScore  = METADATA_EXTENDED_FIELDS.filter(f => row[f] && row[f].trim()).length;
+  const total     = METADATA_CORE_FIELDS.length + METADATA_EXTENDED_FIELDS.length;
+  const filled    = coreScore + extScore;
+  const pct       = Math.round((filled / total) * 100);
+  let status;
+  if (filled === 0)                                   status = "not_started";
+  else if (coreScore < METADATA_CORE_FIELDS.length)  status = "in_progress";
+  else if (pct < 80)                                  status = "partial";
+  else if (pct < 100)                                 status = "nearly_complete";
+  else                                                status = "complete";
+  return { pct, filled, total, coreScore, coreTotal: METADATA_CORE_FIELDS.length, status };
+}
+
+// Generic CSV parser: header at row 0, data from `dataStartLine` onwards.
+function parseCsvGeneric(csv, dataStartLine = 1) {
+  const lines = csv.trim().split(/\r?\n/);
+  if (lines.length < 2) return [];
+  const headers = lines[0].split(",").map(h => h.replace(/^"|"$/g,"").trim());
+  return lines.slice(dataStartLine).map(line => {
+    const cols = [];
+    let cur = "", inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { inQ = !inQ; }
+      else if (ch === "," && !inQ) { cols.push(cur); cur = ""; }
+      else cur += ch;
+    }
+    cols.push(cur);
+    const row = {};
+    headers.forEach((h, i) => { row[h] = (cols[i] || "").replace(/^"|"$/g,"").trim(); });
+    return row;
+  });
+}
 
 function parseSheetRows(csv) {
   const lines = csv.trim().split(/\r?\n/);
@@ -2554,8 +2634,9 @@ function DigitisationTrackerTab({ gbifRecords = [] }) {
   const [filterWF,    setFilterWF   ] = useState("all");   // "all"|"specimen"|"archival"
   const [filterSt,    setFilterSt   ] = useState("all");   // "all"|status key
   const [search,      setSearch     ] = useState("");
-  const [expandedDS,  setExpandedDS ] = useState({});
-  const [expandedSet, setExpandedSet] = useState(null);
+  const [expandedDS,    setExpandedDS   ] = useState({});
+  const [expandedSet,   setExpandedSet  ] = useState(null);
+  const [templateRows,  setTemplateRows ] = useState([]);
 
   // Build a normalized catalogue-number → gbifKey map from loaded GBIF records.
   // normalizeCatNum strips non-alphanumeric chars and lowercases so minor format
@@ -2571,15 +2652,25 @@ function DigitisationTrackerTab({ gbifRecords = [] }) {
     return map;
   }, [gbifRecords]);
 
+  // Index dataset_template rows by datasetID for O(1) lookup per collection.
+  const templateIndex = useMemo(() => {
+    const map = new Map();
+    templateRows.forEach(r => {
+      if (r.datasetID && r.datasetID.trim()) map.set(r.datasetID.trim(), r);
+    });
+    return map;
+  }, [templateRows]);
+
   async function fetchSheet() {
     setLoading(true); setError(null);
     try {
-      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const text = await res.text();
-      const parsed = parseSheetRows(text);
-      setRows(parsed);
+      const mainUrl     = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+      const templateUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(TEMPLATE_SHEET_NAME)}`;
+      const [mainRes, tmplRes] = await Promise.all([fetch(mainUrl), fetch(templateUrl)]);
+      if (!mainRes.ok) throw new Error(`HTTP ${mainRes.status}`);
+      const [mainText, tmplText] = await Promise.all([mainRes.text(), tmplRes.ok ? tmplRes.text() : Promise.resolve("")]);
+      setRows(parseSheetRows(mainText));
+      setTemplateRows(tmplText ? parseCsvGeneric(tmplText, 1) : []);
       setLastFetched(new Date());
     } catch(e) {
       setError(e.message);
@@ -2719,6 +2810,8 @@ function DigitisationTrackerTab({ gbifRecords = [] }) {
             const imageCount    = Object.values(col.specimens).reduce((s,sp) => s + sp.images.length, 0);
             const sm            = STATUS_META[col.status];
             const col_color     = PALETTE[i % PALETTE.length];
+            const meta          = scoreMetadata(templateIndex.get(col.id));
+            const msm           = meta ? METADATA_STATUS_META[meta.status] : null;
             return (
               <div key={col.id} style={{ display:"flex", alignItems:"center", gap:14, marginBottom:14 }}>
                 <div style={{ fontSize:22 }}>📁</div>
@@ -2730,8 +2823,19 @@ function DigitisationTrackerTab({ gbifRecords = [] }) {
                   <div style={{ height:5, background:"rgba(255,255,255,0.06)", borderRadius:99, overflow:"hidden", marginBottom:4 }}>
                     <div style={{ width:`${stats.totalSpecimens > 0 ? (specimenCount/stats.totalSpecimens)*100 : 0}%`, height:"100%", background:col_color, borderRadius:99, opacity:0.8 }} />
                   </div>
-                  <div style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)" }}>
-                    {specimenCount} specimen{specimenCount !== 1 ? "s" : ""} · {imageCount} image{imageCount !== 1 ? "s" : ""} · {col.csvs.length > 0 ? "✓ CSV attached" : "✗ no CSV yet"}
+                  <div style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)", display:"flex", gap:10, flexWrap:"wrap", alignItems:"center" }}>
+                    <span>{specimenCount} specimen{specimenCount !== 1 ? "s" : ""}</span>
+                    <span>{imageCount} image{imageCount !== 1 ? "s" : ""}</span>
+                    <span style={{ marginLeft:4 }}>
+                      {meta ? (
+                        <span title={`Dataset metadata: ${meta.filled}/${meta.total} fields filled (${meta.pct}%)`}
+                          style={{ color: msm.color }}>
+                          {msm.icon} Metadata {msm.label} ({meta.pct}%)
+                        </span>
+                      ) : (
+                        <span style={{ color:"rgba(255,255,255,0.2)" }}>○ Metadata not started</span>
+                      )}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -2785,6 +2889,8 @@ function DigitisationTrackerTab({ gbifRecords = [] }) {
             const sm            = STATUS_META[col.status];
             const totalImages   = specimenList.reduce((s,sp) => s + sp.images.length, 0);
             const totalPdfs     = specimenList.reduce((s,sp) => s + sp.pdfs.length, 0);
+            const meta          = scoreMetadata(templateIndex.get(col.id));
+            const msm           = meta ? METADATA_STATUS_META[meta.status] : METADATA_STATUS_META.not_started;
             return (
               <div key={col.id} style={{ border:`1px solid ${sm.color}33`, borderRadius:12, overflow:"hidden" }}>
                 {/* Collection header */}
@@ -2795,11 +2901,12 @@ function DigitisationTrackerTab({ gbifRecords = [] }) {
                   <span style={{ fontSize:12, color:"rgba(255,255,255,0.35)", transition:"transform 0.2s", transform:colOpen?"rotate(90deg)":"rotate(0deg)", display:"inline-block" }}>▶</span>
                   <span style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:16 }}>{col.id}</span>
                   <div style={{ flex:1, height:1, background:"rgba(255,255,255,0.06)" }} />
-                  <div style={{ display:"flex", alignItems:"center", gap:16, fontSize:12, fontFamily:"'Roboto Mono',monospace" }}>
+                  <div style={{ display:"flex", alignItems:"center", gap:10, fontSize:12, fontFamily:"'Roboto Mono',monospace" }}>
                     <span style={{ color:"rgba(255,255,255,0.35)" }}>{specimenList.length} specimens</span>
                     <span style={{ color:"rgba(255,255,255,0.35)" }}>{totalImages} images</span>
-                    <span style={{ color: col.csvs.length > 0 ? "#64b67a" : "#f19b41" }}>
-                      {col.csvs.length > 0 ? "✓ CSV" : "✗ no CSV"}
+                    <span title={meta ? `Dataset metadata: ${meta.filled}/${meta.total} fields filled (${meta.pct}%)` : "Not in dataset_template yet"}
+                      style={{ background:`${msm.color}18`, color:msm.color, border:`1px solid ${msm.color}44`, borderRadius:6, padding:"2px 10px", fontSize:11 }}>
+                      {msm.icon} {meta ? `Metadata ${msm.label} ${meta.pct}%` : "Metadata not started"}
                     </span>
                     <span style={{ background:`${sm.color}20`, color:sm.color, border:`1px solid ${sm.color}44`, borderRadius:6, padding:"2px 10px", fontSize:11 }}>
                       {sm.icon} {sm.label}
@@ -2810,27 +2917,72 @@ function DigitisationTrackerTab({ gbifRecords = [] }) {
                 {/* Specimen rows */}
                 {colOpen && (
                   <div>
-                    {/* Collection-level metadata strip */}
-                    {specimenList[0]?.rows[0] && (
-                      <div style={{ display:"flex", gap:20, padding:"10px 22px", background:"rgba(0,0,0,0.2)", borderBottom:"1px solid rgba(255,255,255,0.06)", flexWrap:"wrap" }}>
-                        {[
-                          ["Creator",      specimenList[0].rows[0].creator],
-                          ["Publisher",    specimenList[0].rows[0].publisher],
-                          ["Licence",      specimenList[0].rows[0].licence],
-                          ["Rights Holder",specimenList[0].rows[0].rightsHolder],
-                          ["Description",  specimenList[0].rows[0].description],
-                        ].filter(([,v]) => v).map(([k,v]) => (
-                          <div key={k}>
-                            <div style={{ fontSize:9, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.25)", textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:2 }}>{k}</div>
-                            <div style={{ fontSize:11, color:"rgba(255,255,255,0.6)", maxWidth:200, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }} title={v}>{v}</div>
+                    {/* Dataset metadata completeness breakdown */}
+                    {(() => {
+                      const tmplRow = templateIndex.get(col.id);
+                      const CORE_LABELS = {
+                        title:                "Title",
+                        description:          "Description",
+                        creator:              "Creator",
+                        license:              "Licence",
+                        rights:               "Rights",
+                        institutions:         "Institution(s)",
+                        primaryContactName:   "Primary Contact",
+                        primaryContactEmail:  "Contact Email",
+                      };
+                      const EXT_LABELS = {
+                        doi:                      "DOI",
+                        url:                      "URL",
+                        publicShortDescription:   "Short Description",
+                        publicDescription:        "Public Description",
+                        technicalDescription:     "Technical Description",
+                        dataQualityDescription:   "Data Quality Notes",
+                        methodsDescription:       "Methods",
+                        purpose:                  "Purpose",
+                        citation:                 "Citation",
+                      };
+                      const renderField = (key, label, row) => {
+                        const val = row?.[key]?.trim() || "";
+                        const filled = !!val;
+                        return (
+                          <div key={key} style={{ display:"flex", alignItems:"flex-start", gap:6, padding:"4px 0", borderBottom:"1px solid rgba(255,255,255,0.04)" }}>
+                            <span style={{ color: filled ? "#64b67a" : "rgba(255,255,255,0.18)", fontSize:11, flexShrink:0, marginTop:1 }}>{filled ? "✓" : "✗"}</span>
+                            <div style={{ flex:1, minWidth:0 }}>
+                              <div style={{ fontSize:9, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.28)", textTransform:"uppercase", letterSpacing:"0.07em" }}>{label}</div>
+                              {filled && (
+                                <div style={{ fontSize:11, color:"rgba(255,255,255,0.55)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", marginTop:1 }} title={val}>{val}</div>
+                              )}
+                            </div>
                           </div>
-                        ))}
-                      </div>
-                    )}
+                        );
+                      };
+                      return (
+                        <div style={{ padding:"14px 22px", background:"rgba(0,0,0,0.25)", borderBottom:"1px solid rgba(255,255,255,0.07)" }}>
+                          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:10 }}>
+                            <div style={{ fontSize:11, fontFamily:"'Roboto',sans-serif", fontWeight:700, color:"rgba(255,255,255,0.6)" }}>Dataset Metadata</div>
+                            {!tmplRow && (
+                              <div style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"#f19b41" }}>
+                                ✗ Not found in dataset_template tab — add a row with datasetID = "{col.id}"
+                              </div>
+                            )}
+                          </div>
+                          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"0 32px" }}>
+                            <div>
+                              <div style={{ fontSize:9, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.25)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:6 }}>Core fields</div>
+                              {Object.entries(CORE_LABELS).map(([k, l]) => renderField(k, l, tmplRow))}
+                            </div>
+                            <div>
+                              <div style={{ fontSize:9, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.25)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:6 }}>Extended fields</div>
+                              {Object.entries(EXT_LABELS).map(([k, l]) => renderField(k, l, tmplRow))}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
 
                     {/* Column headers */}
-                    <div style={{ display:"grid", gridTemplateColumns:"1.6fr 0.8fr 0.8fr 0.8fr 1fr", padding:"8px 22px", borderBottom:"1px solid rgba(255,255,255,0.06)", fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.25)", textTransform:"uppercase", letterSpacing:"0.07em", background:"rgba(0,0,0,0.15)" }}>
-                      {["Catalogue No.","Images","PDFs","On GBIF","Files"].map(h => <div key={h}>{h}</div>)}
+                    <div style={{ display:"grid", gridTemplateColumns:"1.6fr 0.6fr 0.6fr 0.7fr 0.9fr 0.8fr", padding:"8px 22px", borderBottom:"1px solid rgba(255,255,255,0.06)", fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.25)", textTransform:"uppercase", letterSpacing:"0.07em", background:"rgba(0,0,0,0.15)" }}>
+                      {["Catalogue No.","Images","PDFs","On GBIF","Asset Meta","Files"].map(h => <div key={h}>{h}</div>)}
                     </div>
 
                     {specimenList.map((s, i) => {
@@ -2838,7 +2990,7 @@ function DigitisationTrackerTab({ gbifRecords = [] }) {
                       return (
                         <div key={s.catNum + i}>
                           <div onClick={() => setExpandedSet(isOpen ? null : `${col.id}:${s.catNum}`)}
-                            style={{ display:"grid", gridTemplateColumns:"1.6fr 0.8fr 0.8fr 0.8fr 1fr", padding:"10px 22px", borderBottom: i < specimenList.length-1 ? "1px solid rgba(255,255,255,0.04)" : "none", fontSize:12, cursor:"pointer", background:isOpen?"rgba(255,255,255,0.03)":"transparent", alignItems:"center" }}
+                            style={{ display:"grid", gridTemplateColumns:"1.6fr 0.6fr 0.6fr 0.7fr 0.9fr 0.8fr", padding:"10px 22px", borderBottom: i < specimenList.length-1 ? "1px solid rgba(255,255,255,0.04)" : "none", fontSize:12, cursor:"pointer", background:isOpen?"rgba(255,255,255,0.03)":"transparent", alignItems:"center" }}
                             onMouseEnter={e => { if(!isOpen) e.currentTarget.style.background="rgba(255,255,255,0.02)"; }}
                             onMouseLeave={e => { if(!isOpen) e.currentTarget.style.background="transparent"; }}>
                             <div style={{ fontFamily:"'Roboto Mono',monospace", fontSize:12, color:"#8275ab", fontWeight:600 }}>{s.catNum}</div>
@@ -2871,15 +3023,76 @@ function DigitisationTrackerTab({ gbifRecords = [] }) {
                                   title="Not found in loaded GBIF data">—</div>
                               );
                             })()}
+                            {(() => {
+                              const am = scoreAssetMetadata(s);
+                              if (!am) return <div style={{ color:"rgba(255,255,255,0.18)", fontSize:11, fontFamily:"'Roboto Mono',monospace" }}>—</div>;
+                              const msm = METADATA_STATUS_META[am.status];
+                              return (
+                                <div title={`Asset metadata: ${am.filled}/${am.total} fields filled (${am.pct}%)`}
+                                  style={{ fontFamily:"'Roboto Mono',monospace", fontSize:11, color: msm.color }}>
+                                  {msm.icon} {am.pct}%
+                                </div>
+                              );
+                            })()}
                             <div style={{ fontSize:10, color:"rgba(255,255,255,0.3)", fontFamily:"'Roboto Mono',monospace" }}>
                               {isOpen ? "▲ hide" : `▼ ${s.rows.length} file${s.rows.length !== 1 ? "s" : ""}`}
                             </div>
                           </div>
 
-                          {/* Expanded — file list */}
+                          {/* Expanded — asset metadata breakdown + file list */}
                           {isOpen && (
-                            <div style={{ margin:"0 16px 8px", background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:8, padding:"12px 16px", fontSize:11, fontFamily:"'Roboto Mono',monospace" }}>
-                              <div style={{ display:"flex", flexDirection:"column", gap:4 }}>
+                            <div style={{ margin:"0 16px 8px", background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:8, overflow:"hidden", fontSize:11, fontFamily:"'Roboto Mono',monospace" }}>
+                              {/* Asset metadata field breakdown */}
+                              {(() => {
+                                const CORE_LABELS = {
+                                  identifier:   "Identifier (URL)",
+                                  type:         "Type",
+                                  format:       "Format (MIME)",
+                                  creator:      "Creator",
+                                  licence:      "Licence",
+                                  rightsHolder: "Rights Holder",
+                                };
+                                const EXT_LABELS = {
+                                  description:         "Description",
+                                  created:             "Date Created",
+                                  publisher:           "Publisher",
+                                  references:          "References",
+                                  persistentIdentifier:"Persistent ID",
+                                };
+                                const getVal = f => {
+                                  const row = s.rows.find(r => r[f] && r[f].trim());
+                                  return row ? row[f].trim() : "";
+                                };
+                                const renderField = (key, label) => {
+                                  const val = getVal(key);
+                                  return (
+                                    <div key={key} style={{ display:"flex", alignItems:"flex-start", gap:6, padding:"3px 0", borderBottom:"1px solid rgba(255,255,255,0.03)" }}>
+                                      <span style={{ color: val ? "#64b67a" : "rgba(255,255,255,0.18)", fontSize:10, flexShrink:0, marginTop:1 }}>{val ? "✓" : "✗"}</span>
+                                      <div style={{ flex:1, minWidth:0 }}>
+                                        <span style={{ fontSize:9, color:"rgba(255,255,255,0.28)", textTransform:"uppercase", letterSpacing:"0.06em" }}>{label}</span>
+                                        {val && <div style={{ fontSize:10, color:"rgba(255,255,255,0.5)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", marginTop:1 }} title={val}>{val}</div>}
+                                      </div>
+                                    </div>
+                                  );
+                                };
+                                return (
+                                  <div style={{ padding:"10px 14px", borderBottom:"1px solid rgba(255,255,255,0.07)", background:"rgba(0,0,0,0.15)" }}>
+                                    <div style={{ fontSize:9, color:"rgba(255,255,255,0.3)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:8 }}>Asset Metadata</div>
+                                    <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"0 24px" }}>
+                                      <div>
+                                        <div style={{ fontSize:9, color:"rgba(255,255,255,0.2)", textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:4 }}>Core</div>
+                                        {Object.entries(CORE_LABELS).map(([k, l]) => renderField(k, l))}
+                                      </div>
+                                      <div>
+                                        <div style={{ fontSize:9, color:"rgba(255,255,255,0.2)", textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:4 }}>Extended</div>
+                                        {Object.entries(EXT_LABELS).map(([k, l]) => renderField(k, l))}
+                                      </div>
+                                    </div>
+                                  </div>
+                                );
+                              })()}
+                              {/* File list */}
+                              <div style={{ padding:"10px 14px", display:"flex", flexDirection:"column", gap:4 }}>
                                 {s.rows.map((r, j) => {
                                   const kind = classifyAsset(r.title, r.type, r.format);
                                   const kCol = kind==="image"?"#64b67a":kind==="pdf"?"#8275ab":kind==="csv"?"#8275ab":"#94a3b8";
@@ -2961,7 +3174,7 @@ function BiomeShapefileLoader({ onLoaded }) {
 }
 
 function App() {
-  const [tab,           setTab          ] = useState("overview");
+  const [tab,           setTab          ] = useState(() => localStorage.getItem("activeTab") || "overview");
   const [mapVisitCount, setMapVisitCount] = useState(0);
   const [scanning,      setScanning     ] = useState(false);
   const [scanDone,      setScanDone     ] = useState(false);
@@ -3268,7 +3481,7 @@ function App() {
         {/* ── Tabs ── */}
         <div style={{ display:"flex", gap:4, marginBottom:32, background:"rgba(255,255,255,0.04)", borderRadius:10, padding:4, width:"fit-content" }}>
           {TABS.map(t => (
-            <button type="button" key={t.id} onClick={() => { setTab(t.id); if (t.id === "map") setMapVisitCount(n => n + 1); }} style={{ padding:"8px 20px", borderRadius:7, border:"none", cursor:"pointer", fontFamily:"'Roboto',sans-serif", fontSize:13, fontWeight:500, background:tab===t.id?"rgba(255,255,255,0.1)":"transparent", color:tab===t.id?"#f9fbfa":"rgba(255,255,255,0.4)", transition:"all 0.15s" }}>
+            <button type="button" key={t.id} onClick={() => { setTab(t.id); localStorage.setItem("activeTab", t.id); if (t.id === "map") setMapVisitCount(n => n + 1); }} style={{ padding:"8px 20px", borderRadius:7, border:"none", cursor:"pointer", fontFamily:"'Roboto',sans-serif", fontSize:13, fontWeight:500, background:tab===t.id?"rgba(255,255,255,0.1)":"transparent", color:tab===t.id?"#f9fbfa":"rgba(255,255,255,0.4)", transition:"all 0.15s" }}>
               {t.label}
             </button>
           ))}
