@@ -2,6 +2,8 @@
 
 A web-based dashboard for tracking the digitisation progress of natural science collections across the SADC region. Built for the **Natural Science Collections Facility (NSCF)**, it supports two workflows — specimen imaging and archival document scanning — and integrates with GBIF occurrence data.
 
+This is the start of a prototype portal that will connect the VM, VL, as well as the digitisation and collection impact (Need to look at this and how it works) dashboards. A data portal in essence.
+
 ---
 
 ## Features
