@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NSCF Shared Navbar — Sketch</title>
+  <style>
+    /* ─── NSCF Design Tokens ──────────────────────────────────────── */
+    :root {
+      --nscf-nav-bg:     #1a2820;   /* forest green — navbar bg */
+      --nscf-primary:    #c44e00;   /* orange — primary action/accent */
+      --nscf-primary-br: #e05a2b;   /* brighter orange — hover */
+      --nscf-text:       #ffffff;
+      --nscf-text-muted: rgba(255,255,255,0.55);
+      --nscf-divider:    rgba(255,255,255,0.12);
+      --nscf-font:       'Segoe UI', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--nscf-font); }
+
+    /* ─── Shared Navbar Component ─────────────────────────────────── */
+    .nscf-navbar {
+      background: var(--nscf-nav-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      height: 54px;
+      border-bottom: 1px solid var(--nscf-divider);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nscf-navbar__brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .nscf-navbar__logo {
+      width: 32px;
+      height: 32px;
+      background: var(--nscf-primary);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: white;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+
+    .nscf-navbar__name {
+      color: var(--nscf-text);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .nscf-navbar__name span {
+      color: var(--nscf-primary-br);
+    }
+
+    .nscf-navbar__platforms {
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+      gap: 2px;
+    }
+
+    .nscf-navbar__platform {
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      color: var(--nscf-text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      position: relative;
+      transition: color 0.15s;
+    }
+
+    .nscf-navbar__platform:hover {
+      color: var(--nscf-text);
+    }
+
+    .nscf-navbar__platform::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 16px;
+      right: 16px;
+      height: 2px;
+      background: transparent;
+      transition: background 0.15s;
+    }
+
+    .nscf-navbar__platform:hover::after {
+      background: var(--nscf-divider);
+    }
+
+    /* Active platform — orange indicator */
+    .nscf-navbar__platform--active {
+      color: var(--nscf-text);
+    }
+
+    .nscf-navbar__platform--active::after {
+      background: var(--nscf-primary-br);
+    }
+
+    .nscf-navbar__platform--active:hover::after {
+      background: var(--nscf-primary-br);
+    }
+
+    /* External link icon */
+    .nscf-navbar__platform .ext {
+      font-size: 9px;
+      margin-left: 4px;
+      opacity: 0.5;
+    }
+
+    /* ─── Demo scaffolding (not part of the component) ───────────── */
+    .demo-section {
+      margin: 40px 0;
+    }
+
+    .demo-label {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #aaa;
+      padding: 0 24px 10px;
+    }
+
+    .demo-frame {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 0 24px;
+    }
+
+    /* ─── Platform 1: AtoM — light content ───────────────────────── */
+    .atom-content {
+      background: #f8f9fa;
+      padding: 28px 32px;
+      min-height: 120px;
+    }
+
+    .atom-breadcrumb {
+      font-size: 13px;
+      color: #6c757d;
+      margin-bottom: 16px;
+    }
+
+    .atom-breadcrumb a { color: #c44e00; text-decoration: none; }
+    .atom-breadcrumb span { margin: 0 6px; color: #c44e00; }
+
+    .atom-title {
+      font-size: 26px;
+      font-weight: 400;
+      color: #212529;
+      margin-bottom: 8px;
+    }
+
+    .atom-meta {
+      font-size: 13px;
+      color: #6c757d;
+    }
+
+    /* ─── Platform 2: Living Atlas — medium content ───────────────── */
+    .la-content {
+      background: #fff;
+      padding: 28px 32px;
+      min-height: 120px;
+    }
+
+    .la-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1a2820;
+      margin-bottom: 6px;
+    }
+
+    .la-subtitle {
+      font-size: 13px;
+      color: #6c757d;
+      margin-bottom: 16px;
+    }
+
+    .la-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .la-chip {
+      background: #f0f4f2;
+      border: 1px solid #c8d8ce;
+      border-radius: 99px;
+      padding: 3px 12px;
+      font-size: 12px;
+      color: #1a2820;
+    }
+
+    .la-chip--active {
+      background: #c44e00;
+      border-color: #c44e00;
+      color: white;
+    }
+
+    /* ─── Platform 3: Digitisation Dashboard — dark content ──────── */
+    .dash-content {
+      background: #0f1a14;
+      padding: 28px 32px;
+      min-height: 120px;
+    }
+
+    .dash-stat-row {
+      display: flex;
+      gap: 16px;
+    }
+
+    .dash-stat {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 16px 20px;
+      flex: 1;
+    }
+
+    .dash-stat__value {
+      font-size: 26px;
+      font-weight: 700;
+      color: #e05a2b;
+      font-family: 'Roboto', system-ui, sans-serif;
+      letter-spacing: -0.5px;
+    }
+
+    .dash-stat__label {
+      font-size: 11px;
+      color: rgba(255,255,255,0.45);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 4px;
+      font-family: 'Roboto Mono', monospace;
+    }
+
+    /* ─── Page wrapper ────────────────────────────────────────────── */
+    .page-header {
+      background: #1a2820;
+      color: white;
+      padding: 32px 48px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .page-header h1 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .page-header p {
+      font-size: 14px;
+      color: rgba(255,255,255,0.55);
+      max-width: 560px;
+      line-height: 1.6;
+    }
+
+    .page-body {
+      background: #f5f5f5;
+      padding: 32px 48px;
+    }
+
+    /* ─── Token reference ─────────────────────────────────────────── */
+    .token-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+      margin: 0 24px;
+    }
+
+    .token-swatch {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+
+    .token-swatch__color {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+
+    .token-swatch__name {
+      font-size: 11px;
+      font-weight: 700;
+      color: #333;
+      font-family: monospace;
+    }
+
+    .token-swatch__value {
+      font-size: 11px;
+      color: #888;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Page header (not the navbar — just this sketch doc's wrapper) -->
+  <div class="page-header">
+    <h1>NSCF Shared Navbar — Design Sketch</h1>
+    <p>
+      The same navbar component rendered in three platform contexts.
+      Shared tokens keep colors and spacing consistent.
+      The active platform link gets the orange underline indicator.
+    </p>
+  </div>
+
+  <div class="page-body">
+
+    <!-- ── Platform 1: AtoM ─────────────────────────────────────── -->
+    <div class="demo-section">
+      <div class="demo-label">Platform 1 — AtoM (Archives)</div>
+      <div class="demo-frame">
+
+        <nav class="nscf-navbar" aria-label="NSCF platform navigation">
+          <a class="nscf-navbar__brand" href="#">
+            <div class="nscf-navbar__logo">NSCF</div>
+            <span class="nscf-navbar__name">Digital <span>Ecosystem</span></span>
+          </a>
+          <div class="nscf-navbar__platforms">
+            <a class="nscf-navbar__platform nscf-navbar__platform--active" href="#">Archives</a>
+            <a class="nscf-navbar__platform" href="#">Collections <span class="ext">↗</span></a>
+            <a class="nscf-navbar__platform" href="#">Digitisation <span class="ext">↗</span></a>
+          </div>
+        </nav>
+
+        <div class="atom-content">
+          <div class="atom-breadcrumb">
+            <a href="#">Home</a><span>»</span>
+            <a href="#">Archival descriptions</a><span>»</span>
+            Herbarium Records — SADC Region
+          </div>
+          <div class="atom-title">Herbarium Records — SADC Region, 1940–1985</div>
+          <div class="atom-meta">Fonds · 3,412 items · National Science Collections Facility</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Platform 2: Living Atlas ──────────────────────────────── -->
+    <div class="demo-section">
+      <div class="demo-label">Platform 2 — Living Atlas (Collections)</div>
+      <div class="demo-frame">
+
+        <nav class="nscf-navbar" aria-label="NSCF platform navigation">
+          <a class="nscf-navbar__brand" href="#">
+            <div class="nscf-navbar__logo">NSCF</div>
+            <span class="nscf-navbar__name">Digital <span>Ecosystem</span></span>
+          </a>
+          <div class="nscf-navbar__platforms">
+            <a class="nscf-navbar__platform" href="#">Archives <span class="ext">↗</span></a>
+            <a class="nscf-navbar__platform nscf-navbar__platform--active" href="#">Collections</a>
+            <a class="nscf-navbar__platform" href="#">Digitisation <span class="ext">↗</span></a>
+          </div>
+        </nav>
+
+        <div class="la-content">
+          <div class="la-title">Protea repens (L.) L.</div>
+          <div class="la-subtitle">Sugarbush · 12,840 occurrence records across SADC</div>
+          <div class="la-chips">
+            <div class="la-chip la-chip--active">Preserved Specimen</div>
+            <div class="la-chip">Human Observation</div>
+            <div class="la-chip">South Africa</div>
+            <div class="la-chip">Namibia</div>
+            <div class="la-chip">+ 14 more</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Platform 3: Digitisation Dashboard ────────────────────── -->
+    <div class="demo-section">
+      <div class="demo-label">Platform 3 — Digitisation Dashboard</div>
+      <div class="demo-frame">
+
+        <nav class="nscf-navbar" aria-label="NSCF platform navigation">
+          <a class="nscf-navbar__brand" href="#">
+            <div class="nscf-navbar__logo">NSCF</div>
+            <span class="nscf-navbar__name">Digital <span>Ecosystem</span></span>
+          </a>
+          <div class="nscf-navbar__platforms">
+            <a class="nscf-navbar__platform" href="#">Archives <span class="ext">↗</span></a>
+            <a class="nscf-navbar__platform" href="#">Collections <span class="ext">↗</span></a>
+            <a class="nscf-navbar__platform nscf-navbar__platform--active" href="#">Digitisation</a>
+          </div>
+        </nav>
+
+        <div class="dash-content">
+          <div class="dash-stat-row">
+            <div class="dash-stat">
+              <div class="dash-stat__value">1,284,302</div>
+              <div class="dash-stat__label">Records digitised</div>
+            </div>
+            <div class="dash-stat">
+              <div class="dash-stat__value">68.4%</div>
+              <div class="dash-stat__label">SADC Coverage</div>
+            </div>
+            <div class="dash-stat">
+              <div class="dash-stat__value">16</div>
+              <div class="dash-stat__label">Countries active</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Token reference ───────────────────────────────────────── -->
+    <div class="demo-section">
+      <div class="demo-label">Shared Tokens</div>
+      <div class="token-grid">
+        <div class="token-swatch">
+          <div class="token-swatch__color" style="background:#1a2820"></div>
+          <div>
+            <div class="token-swatch__name">--nscf-nav-bg</div>
+            <div class="token-swatch__value">#1a2820</div>
+          </div>
+        </div>
+        <div class="token-swatch">
+          <div class="token-swatch__color" style="background:#c44e00"></div>
+          <div>
+            <div class="token-swatch__name">--nscf-primary</div>
+            <div class="token-swatch__value">#c44e00</div>
+          </div>
+        </div>
+        <div class="token-swatch">
+          <div class="token-swatch__color" style="background:#e05a2b"></div>
+          <div>
+            <div class="token-swatch__name">--nscf-primary-br</div>
+            <div class="token-swatch__value">#e05a2b</div>
+          </div>
+        </div>
+        <div class="token-swatch">
+          <div class="token-swatch__color" style="background:#0f1a14; border:1px solid #444"></div>
+          <div>
+            <div class="token-swatch__name">--nscf-forest</div>
+            <div class="token-swatch__value">#0f1a14</div>
+          </div>
+        </div>
+        <div class="token-swatch">
+          <div class="token-swatch__color" style="background:#f8f9fa; border:1px solid #ddd"></div>
+          <div>
+            <div class="token-swatch__name">--nscf-surface-light</div>
+            <div class="token-swatch__value">#f8f9fa</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>
