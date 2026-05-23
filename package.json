@@ -9,6 +9,7 @@
     "start": "concurrently \"npm run proxy\" \"npm run dev\""
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.106.1",
     "cors": "^2.8.6",
     "express": "^4.22.1",
     "http-proxy-middleware": "^3.0.5",

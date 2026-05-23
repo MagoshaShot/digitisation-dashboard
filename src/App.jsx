@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo, Component } from "react";
+import { createClient } from "@supabase/supabase-js";
 
 // ─── IndexedDB persistence ────────────────────────────────────────────────────
 // Stores records in chunks of 5 000 so no single put() blocks the main thread.
@@ -2425,13 +2426,39 @@ function BiomeFlipCard({ b, meta, col, imgPct, r, circ, kBreak, kTotal, topK, kC
 
 
 // ─── Digitisation Tracker ────────────────────────────────────────────────────
-const SHEET_ID             = "13Ib7VQZi2eHHJPONTn-dvgIu0cpoTWPURzODhY54tJA";
-const SHEET_NAME           = "zoological_specimens_iziko";
-const TEMPLATE_SHEET_NAME  = "dataset_template";
+const VOUCHER_TABLE  = "inventory";
+const ARCHIVAL_TABLE = "inventory_atom";
+const TEMPLATE_SHEET_URL = "https://docs.google.com/spreadsheets/d/13Ib7VQZi2eHHJPONTn-dvgIu0cpoTWPURzODhY54tJA/export?format=csv&gid=1202363034";
+
+function parseSheetCSV(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) return [];
+  const headers = lines[0].split(",").map(h => h.replace(/^"|"$/g, "").trim());
+  return lines.slice(1).map(line => {
+    const vals = line.split(",").map(v => v.replace(/^"|"$/g, "").trim());
+    const obj = {};
+    headers.forEach((h, i) => { obj[h] = vals[i] ?? ""; });
+    return obj;
+  });
+}
+
+const STORAGE_CATEGORIES = [
+  { key: "Working Drive",            label: "Working Drive",       color: "#4a9eff" },
+  { key: "Mirror Drive",             label: "Mirror Drive",        color: "#64b67a" },
+  { key: "Mirror RAID a.k.a Suzie", label: "Mirror RAID (Suzie)", color: "#64b67a" },
+  { key: "NAS Storage Repository",  label: "NAS Storage",         color: "#f0a030" },
+  { key: "Collection Copy",         label: "Collection Copy",     color: "#ab8adc" },
+  { key: "Archival Copy",           label: "Archival Copy",       color: "#e87070" },
+];
+
+const supabase = createClient(
+  import.meta.env.VITE_SUPABASE_URL,
+  import.meta.env.VITE_SUPABASE_ANON_KEY
+);
 
 // ── Asset-level metadata scoring (fields on each digitisation row) ────────────
-const ASSET_CORE_FIELDS = ["identifier", "type", "format", "creator", "licence", "rightsHolder"];
-const ASSET_EXT_FIELDS  = ["description", "created", "publisher", "references", "persistentIdentifier"];
+const ASSET_CORE_FIELDS = ["identifier", "type", "format", "creator", "license", "rightsHolder"];
+const ASSET_EXT_FIELDS  = ["description", "created", "publisher", "references", "gbifIdentifier"];
 
 // Score a specimen by checking whether each field is filled in any of its rows.
 function scoreAssetMetadata(specimen) {
@@ -2487,47 +2514,6 @@ function scoreMetadata(row) {
   return { pct, filled, total, coreScore, coreTotal: METADATA_CORE_FIELDS.length, status };
 }
 
-// Generic CSV parser: header at row 0, data from `dataStartLine` onwards.
-function parseCsvGeneric(csv, dataStartLine = 1) {
-  const lines = csv.trim().split(/\r?\n/);
-  if (lines.length < 2) return [];
-  const headers = lines[0].split(",").map(h => h.replace(/^"|"$/g,"").trim());
-  return lines.slice(dataStartLine).map(line => {
-    const cols = [];
-    let cur = "", inQ = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (ch === '"') { inQ = !inQ; }
-      else if (ch === "," && !inQ) { cols.push(cur); cur = ""; }
-      else cur += ch;
-    }
-    cols.push(cur);
-    const row = {};
-    headers.forEach((h, i) => { row[h] = (cols[i] || "").replace(/^"|"$/g,"").trim(); });
-    return row;
-  });
-}
-
-function parseSheetRows(csv) {
-  const lines = csv.trim().split(/\r?\n/);
-  if (lines.length < 2) return [];
-  const headers = lines[0].split(",").map(h => h.replace(/^"|"$/g,"").trim());
-  return lines.slice(5).map(line => {
-    // basic CSV split (handles quoted commas)
-    const cols = [];
-    let cur = "", inQ = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (ch === '"') { inQ = !inQ; }
-      else if (ch === "," && !inQ) { cols.push(cur); cur = ""; }
-      else cur += ch;
-    }
-    cols.push(cur);
-    const row = {};
-    headers.forEach((h, i) => { row[h] = (cols[i] || "").replace(/^"|"$/g,"").trim(); });
-    return row;
-  });
-}
 
 function getCatalogueNumber(title) {
   if (!title) return null;
@@ -2551,7 +2537,7 @@ function getFileExt(title) {
 
 const IMG_EXTS  = new Set(["tif","tiff","jpg","jpeg","png","cr2","nef","dng","bmp"]);
 const PDF_EXTS  = new Set(["pdf"]);
-const CSV_EXTS  = new Set(["csv","tsv","txt"]);
+const CSV_EXTS  = new Set(["csv","tsv"]);
 
 function classifyAsset(title, type, format) {
   const ext = getFileExt(title);
@@ -2560,48 +2546,68 @@ function classifyAsset(title, type, format) {
   if (CSV_EXTS.has(ext))  return "csv";
   const t = (type || "").toLowerCase();
   if (t === "stillimage" || t === "image") return "image";
-  if (t === "text" || t === "document")    return "csv";
   const f = (format || "").toLowerCase();
   if (f.startsWith("image/"))       return "image";
   if (f === "application/pdf")      return "pdf";
-  if (f.startsWith("text/"))        return "csv";
   return "other";
 }
 
+function countUnique(arr) {
+  return new Set(arr.map(r => r.title)).size;
+}
+
 function buildBundles(rows) {
-  // Top-level grouping is the COLLECTION (datasetID).
-  // Each collection gets one CSV — that's what makes it a complete bundle.
-  // Individual specimens (grouped by catalogue number) live inside the collection.
   const collections = {};
+  const seenKeys = new Set();
   rows.forEach(row => {
-    const dsID      = row.datasetID || "Unknown Dataset";
-    const title     = row.title || "";
-    const assetKind = classifyAsset(title, row.type, row.format);
-    const catNum    = getCatalogueNumber(title);
+    const dedupKey = [
+      row.datasetID, row.title, row.type, row.format,
+      row.identifier, row.scanType, row._source, row.assetCategory,
+    ].join("||");
+    if (seenKeys.has(dedupKey)) return;
+    seenKeys.add(dedupKey);
+
+    const dsID  = (row.datasetID || "Unknown Dataset").trim();
+    const title = row.title || "";
+    const cat   = (row.assetCategory || "").toLowerCase();
 
     if (!collections[dsID]) {
       collections[dsID] = {
         id: dsID,
         csvs: [],
         specimens: {},
+        archivalDocs: [],
         gbifPublished: false,
       };
     }
     const col = collections[dsID];
 
-    if (assetKind === "csv") {
+    // assetCategory-first routing
+    if (cat && cat.endsWith("_metadata")) {
+      // Any *_metadata category → metadata file, regardless of source table
       col.csvs.push(row);
-    } else if (catNum) {
-      if (!col.specimens[catNum]) {
-        col.specimens[catNum] = { catNum, images: [], pdfs: [], others: [], rows: [] };
+    } else if (row._source === "archival") {
+      // Archival source table (inventory_atom) → archival document
+      col.archivalDocs.push(row);
+    } else {
+      // Voucher/specimen source — split images vs PDFs by classifyAsset
+      const catNum    = getCatalogueNumber(title);
+      const assetKind = classifyAsset(title, row.type, row.format);
+      if (catNum) {
+        if (!col.specimens[catNum]) {
+          col.specimens[catNum] = { catNum, images: [], pdfs: [], others: [], rows: [] };
+        }
+        const s = col.specimens[catNum];
+        if (assetKind === "image")    s.images.push(row);
+        else if (assetKind === "pdf") s.pdfs.push(row);
+        else                          s.others.push(row);
+        s.rows.push(row);
+      } else if (!cat && assetKind === "csv") {
+        // Fallback for legacy rows with no assetCategory: extension-based csv detection
+        col.csvs.push(row);
       }
-      const s = col.specimens[catNum];
-      if (assetKind === "image")    s.images.push(row);
-      else if (assetKind === "pdf") s.pdfs.push(row);
-      else                          s.others.push(row);
-      s.rows.push(row);
     }
-    if (row.persistentIdentifier && row.persistentIdentifier.length > 0) {
+    if (row.gbifIdentifier && row.gbifIdentifier.length > 0) {
       col.gbifPublished = true;
     }
   });
@@ -2609,12 +2615,14 @@ function buildBundles(rows) {
 }
 
 function bundleStatus(col) {
-  // A bundle is the collection — complete when it has specimens AND a CSV
   const hasSpecimens = Object.keys(col.specimens).length > 0;
   const hasCSV       = col.csvs.length > 0;
-  if (hasSpecimens && hasCSV)  return "complete";
-  if (hasSpecimens && !hasCSV) return "missing_csv";
-  if (!hasSpecimens && hasCSV) return "missing_assets";
+  const hasArchival  = (col.archivalDocs || []).length > 0;
+  const hasContent   = hasSpecimens || hasArchival;
+  if (hasContent && hasCSV)                     return "complete";
+  if (hasSpecimens && !hasCSV)                  return "missing_csv";
+  if (!hasContent && hasCSV)                    return "missing_assets";
+  if (hasArchival && !hasSpecimens && !hasCSV)  return "archival";
   return "incomplete";
 }
 
@@ -2622,6 +2630,7 @@ const STATUS_META = {
   complete:        { label:"Complete",       color:"#64b67a", icon:"✓" },
   missing_csv:     { label:"Missing CSV",    color:"#f19b41", icon:"⚠" },
   missing_assets:  { label:"Missing Assets", color:"#e05a2b", icon:"✗" },
+  archival:        { label:"Archival",       color:"#8275ab", icon:"▤" },
   incomplete:      { label:"Incomplete",     color:"#94a3b8", icon:"○" },
 };
 
@@ -2664,13 +2673,33 @@ function DigitisationTrackerTab({ gbifRecords = [] }) {
   async function fetchSheet() {
     setLoading(true); setError(null);
     try {
-      const mainUrl     = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
-      const templateUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(TEMPLATE_SHEET_NAME)}`;
-      const [mainRes, tmplRes] = await Promise.all([fetch(mainUrl), fetch(templateUrl)]);
-      if (!mainRes.ok) throw new Error(`HTTP ${mainRes.status}`);
-      const [mainText, tmplText] = await Promise.all([mainRes.text(), tmplRes.ok ? tmplRes.text() : Promise.resolve("")]);
-      setRows(parseSheetRows(mainText));
-      setTemplateRows(tmplText ? parseCsvGeneric(tmplText, 1) : []);
+      const fetchAll = async (table) => {
+        let rows = [], from = 0;
+        const PAGE = 1000;
+        while (true) {
+          const { data, error } = await supabase.from(table).select("*").range(from, from + PAGE - 1);
+          if (error) throw new Error(`${table}: ${error.message}`);
+          if (!data || data.length === 0) break;
+          rows = rows.concat(data);
+          if (data.length < PAGE) break;
+          from += PAGE;
+        }
+        return rows;
+      };
+
+      const [voucherRows, atomRows, tmplText] = await Promise.all([
+        fetchAll(VOUCHER_TABLE),
+        fetchAll(ARCHIVAL_TABLE),
+        fetch(TEMPLATE_SHEET_URL).then(r => r.text()),
+      ]);
+
+      const tagged = [
+        ...voucherRows.map(r => ({ ...r, _source: "voucher" })),
+        ...atomRows.map(r => ({ ...r, _source: "archival" })),
+      ];
+
+      setRows(tagged);
+      setTemplateRows(parseSheetCSV(tmplText));
       setLastFetched(new Date());
     } catch(e) {
       setError(e.message);
@@ -2691,33 +2720,40 @@ function DigitisationTrackerTab({ gbifRecords = [] }) {
   [collections]);
 
   const stats = useMemo(() => {
-    const allSpecimens = allCollections.flatMap(col => Object.values(col.specimens));
+    const allSpecimens   = allCollections.flatMap(col => Object.values(col.specimens));
     const totalSpecimens = allSpecimens.length;
+    const totalArchival  = allCollections.reduce((n, col) => n + (col.archivalDocs || []).length, 0);
     const onGbif = gbifIndex.size > 0
       ? allSpecimens.filter(s => gbifIndex.has(normalizeCatNum(s.catNum))).length
-      : null; // null = no GBIF data loaded yet
+      : null;
     return {
       total:         allCollections.length,
       complete:      allCollections.filter(c => c.status === "complete").length,
       missingCSV:    allCollections.filter(c => c.status === "missing_csv").length,
       missingAssets: allCollections.filter(c => c.status === "missing_assets").length,
+      archival:      allCollections.filter(c => c.status === "archival").length,
       totalSpecimens,
+      totalArchival,
       published:     allCollections.filter(c => c.gbifPublished).length,
       onGbif,
     };
   }, [allCollections, gbifIndex]);
 
-  // Filter collections by dataset, status, and search (search checks any specimen catNum)
+  // Filter collections by dataset, workflow type, status, and search
   const filteredCollections = useMemo(() => allCollections.filter(col => {
     if (filterDS !== "all" && col.id !== filterDS) return false;
     if (filterSt !== "all" && col.status !== filterSt) return false;
+    if (filterWF === "specimen" && Object.keys(col.specimens).length === 0) return false;
+    if (filterWF === "archival" && (col.archivalDocs || []).length === 0) return false;
     if (search) {
       const q = search.toLowerCase();
-      const match = Object.keys(col.specimens).some(c => c.toLowerCase().includes(q));
-      if (!match) return false;
+      const matchSpecimen = Object.keys(col.specimens).some(c => c.toLowerCase().includes(q));
+      const matchArchival = (col.archivalDocs || []).some(r => (r.title || "").toLowerCase().includes(q));
+      const matchDS = col.id.toLowerCase().includes(q);
+      if (!matchSpecimen && !matchArchival && !matchDS) return false;
     }
     return true;
-  }), [allCollections, filterDS, filterSt, search]);
+  }), [allCollections, filterDS, filterSt, filterWF, search]);
 
   const completionPct = stats.total > 0 ? ((stats.complete / stats.total) * 100).toFixed(1) : "0";
 
@@ -2729,7 +2765,7 @@ function DigitisationTrackerTab({ gbifRecords = [] }) {
         <div>
           <div style={{ fontFamily:"'Roboto',sans-serif", fontWeight:800, fontSize:20 }}>Digitisation Tracker</div>
           <div style={{ fontSize:12, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)", marginTop:3 }}>
-            {SHEET_NAME} · {lastFetched ? `Last synced ${lastFetched.toLocaleTimeString()}` : "Loading…"}
+            Vouchers + Archival · {lastFetched ? `Last synced ${lastFetched.toLocaleTimeString()}` : "Loading…"}
           </div>
         </div>
         <button type="button" onClick={fetchSheet} disabled={loading}
@@ -2740,17 +2776,17 @@ function DigitisationTrackerTab({ gbifRecords = [] }) {
 
       {error && (
         <div style={{ background:"rgba(251,113,133,0.08)", border:"1px solid rgba(251,113,133,0.3)", borderRadius:10, padding:"12px 18px", marginBottom:20, fontSize:13, color:"#e05a2b", fontFamily:"'Roboto Mono',monospace" }}>
-          ✗ Failed to load sheet: {error}
-          <span style={{ marginLeft:12, opacity:0.6, fontSize:11 }}>Make sure the sheet is shared publicly (View access for Anyone with link).</span>
+          ✗ Failed to load data: {error}
         </div>
       )}
 
       {/* ── Summary stat cards ── */}
-      <div style={{ display:"grid", gridTemplateColumns:"repeat(5,1fr)", gap:14, marginBottom:24 }}>
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(6,1fr)", gap:14, marginBottom:24 }}>
         {[
           { icon:"📁", label:"Collections",      val:stats.total,          color:"#f9fbfa" },
           { icon:"✅", label:"Complete Bundles", val:stats.complete,       color:"#64b67a" },
           { icon:"🔬", label:"Total Specimens",  val:stats.totalSpecimens, color:"#8275ab" },
+          { icon:"▤",  label:"Archival Docs",    val:stats.totalArchival,  color:"#8275ab" },
           { icon:"⚠️", label:"Missing CSV",      val:stats.missingCSV,    color:"#f19b41" },
           { icon:"🌐", label:"Found on GBIF",    val:stats.onGbif,         color:"#4aade8", noData: stats.onGbif === null },
         ].map(({ icon, label, val, color, noData }) => (
@@ -2808,10 +2844,15 @@ function DigitisationTrackerTab({ gbifRecords = [] }) {
           {allCollections.map((col, i) => {
             const specimenCount = Object.keys(col.specimens).length;
             const imageCount    = Object.values(col.specimens).reduce((s,sp) => s + sp.images.length, 0);
+            const archivalCount = (col.archivalDocs || []).length;
+            const isArchivalOnly = col.status === "archival";
             const sm            = STATUS_META[col.status];
             const col_color     = PALETTE[i % PALETTE.length];
             const meta          = scoreMetadata(templateIndex.get(col.id));
             const msm           = meta ? METADATA_STATUS_META[meta.status] : null;
+            const barWidth      = isArchivalOnly
+              ? (stats.totalArchival > 0 ? (archivalCount / stats.totalArchival) * 100 : 0)
+              : (stats.totalSpecimens > 0 ? (specimenCount / stats.totalSpecimens) * 100 : 0);
             return (
               <div key={col.id} style={{ display:"flex", alignItems:"center", gap:14, marginBottom:14 }}>
                 <div style={{ fontSize:22 }}>📁</div>
@@ -2821,11 +2862,13 @@ function DigitisationTrackerTab({ gbifRecords = [] }) {
                     <span style={{ background:`${sm.color}20`, color:sm.color, border:`1px solid ${sm.color}44`, borderRadius:5, padding:"1px 8px", fontSize:10, fontFamily:"'Roboto Mono',monospace" }}>{sm.icon} {sm.label}</span>
                   </div>
                   <div style={{ height:5, background:"rgba(255,255,255,0.06)", borderRadius:99, overflow:"hidden", marginBottom:4 }}>
-                    <div style={{ width:`${stats.totalSpecimens > 0 ? (specimenCount/stats.totalSpecimens)*100 : 0}%`, height:"100%", background:col_color, borderRadius:99, opacity:0.8 }} />
+                    <div style={{ width:`${barWidth}%`, height:"100%", background:col_color, borderRadius:99, opacity:0.8 }} />
                   </div>
                   <div style={{ fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.3)", display:"flex", gap:10, flexWrap:"wrap", alignItems:"center" }}>
-                    <span>{specimenCount} specimen{specimenCount !== 1 ? "s" : ""}</span>
-                    <span>{imageCount} image{imageCount !== 1 ? "s" : ""}</span>
+                    {isArchivalOnly
+                      ? <span>{archivalCount} document{archivalCount !== 1 ? "s" : ""}</span>
+                      : (<><span>{specimenCount} specimen{specimenCount !== 1 ? "s" : ""}</span><span>{imageCount} image{imageCount !== 1 ? "s" : ""}</span></>)
+                    }
                     <span style={{ marginLeft:4 }}>
                       {meta ? (
                         <span title={`Dataset metadata: ${meta.filled}/${meta.total} fields filled (${meta.pct}%)`}
@@ -2889,6 +2932,7 @@ function DigitisationTrackerTab({ gbifRecords = [] }) {
             const sm            = STATUS_META[col.status];
             const totalImages   = specimenList.reduce((s,sp) => s + sp.images.length, 0);
             const totalPdfs     = specimenList.reduce((s,sp) => s + sp.pdfs.length, 0);
+            const archivalCount = (col.archivalDocs || []).length;
             const meta          = scoreMetadata(templateIndex.get(col.id));
             const msm           = meta ? METADATA_STATUS_META[meta.status] : METADATA_STATUS_META.not_started;
             return (
@@ -2902,8 +2946,11 @@ function DigitisationTrackerTab({ gbifRecords = [] }) {
                   <span style={{ fontFamily:"'Roboto',sans-serif", fontWeight:700, fontSize:16 }}>{col.id}</span>
                   <div style={{ flex:1, height:1, background:"rgba(255,255,255,0.06)" }} />
                   <div style={{ display:"flex", alignItems:"center", gap:10, fontSize:12, fontFamily:"'Roboto Mono',monospace" }}>
-                    <span style={{ color:"rgba(255,255,255,0.35)" }}>{specimenList.length} specimens</span>
-                    <span style={{ color:"rgba(255,255,255,0.35)" }}>{totalImages} images</span>
+                    {specimenList.length > 0 && <span style={{ color:"rgba(255,255,255,0.35)" }}>🔬 {specimenList.length} specimen{specimenList.length !== 1 ? "s" : ""}</span>}
+                    {archivalCount > 0 && <span style={{ color:"#8275ab" }}>▤ {archivalCount} document{archivalCount !== 1 ? "s" : ""}</span>}
+                    {totalImages > 0 && <span style={{ color:"rgba(255,255,255,0.35)" }}>🖼 {totalImages} image{totalImages !== 1 ? "s" : ""}</span>}
+                    {totalPdfs > 0 && <span style={{ color:"rgba(255,255,255,0.35)" }}>📄 {totalPdfs} PDF{totalPdfs !== 1 ? "s" : ""}</span>}
+                    {col.csvs?.length > 0 && <span style={{ color:"rgba(255,255,255,0.35)" }}>📋 {col.csvs.length} CSV{col.csvs.length !== 1 ? "s" : ""}</span>}
                     <span title={meta ? `Dataset metadata: ${meta.filled}/${meta.total} fields filled (${meta.pct}%)` : "Not in dataset_template yet"}
                       style={{ background:`${msm.color}18`, color:msm.color, border:`1px solid ${msm.color}44`, borderRadius:6, padding:"2px 10px", fontSize:11 }}>
                       {msm.icon} {meta ? `Metadata ${msm.label} ${meta.pct}%` : "Metadata not started"}
@@ -2980,12 +3027,14 @@ function DigitisationTrackerTab({ gbifRecords = [] }) {
                       );
                     })()}
 
-                    {/* Column headers */}
-                    <div style={{ display:"grid", gridTemplateColumns:"1.6fr 0.6fr 0.6fr 0.7fr 0.9fr 0.8fr", padding:"8px 22px", borderBottom:"1px solid rgba(255,255,255,0.06)", fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.25)", textTransform:"uppercase", letterSpacing:"0.07em", background:"rgba(0,0,0,0.15)" }}>
-                      {["Catalogue No.","Images","PDFs","On GBIF","Asset Meta","Files"].map(h => <div key={h}>{h}</div>)}
-                    </div>
+                    {/* Column headers — specimens only */}
+                    {specimenList.length > 0 && (
+                      <div style={{ display:"grid", gridTemplateColumns:"1.6fr 0.6fr 0.6fr 0.7fr 0.9fr 0.8fr", padding:"8px 22px", borderBottom:"1px solid rgba(255,255,255,0.06)", fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(255,255,255,0.25)", textTransform:"uppercase", letterSpacing:"0.07em", background:"rgba(0,0,0,0.15)" }}>
+                        {["Catalogue No.","Images","PDFs","On GBIF","Asset Meta","Files"].map(h => <div key={h}>{h}</div>)}
+                      </div>
+                    )}
 
-                    {specimenList.map((s, i) => {
+                    {specimenList.length > 0 && specimenList.map((s, i) => {
                       const isOpen = expandedSet === `${col.id}:${s.catNum}`;
                       return (
                         <div key={s.catNum + i}>
@@ -2995,10 +3044,10 @@ function DigitisationTrackerTab({ gbifRecords = [] }) {
                             onMouseLeave={e => { if(!isOpen) e.currentTarget.style.background="transparent"; }}>
                             <div style={{ fontFamily:"'Roboto Mono',monospace", fontSize:12, color:"#8275ab", fontWeight:600 }}>{s.catNum}</div>
                             <div style={{ fontFamily:"'Roboto Mono',monospace", fontSize:11, color: s.images.length > 0 ? "#64b67a" : "rgba(255,255,255,0.2)" }}>
-                              {s.images.length > 0 ? `✓ ${s.images.length}` : "—"}
+                              {s.images.length > 0 ? `✓ ${countUnique(s.images)}` : "—"}
                             </div>
                             <div style={{ fontFamily:"'Roboto Mono',monospace", fontSize:11, color: s.pdfs.length > 0 ? "#8275ab" : "rgba(255,255,255,0.2)" }}>
-                              {s.pdfs.length > 0 ? `✓ ${s.pdfs.length}` : "—"}
+                              {s.pdfs.length > 0 ? `✓ ${countUnique(s.pdfs)}` : "—"}
                             </div>
                             {(() => {
                               const normKey = normalizeCatNum(s.catNum);
@@ -3091,25 +3140,238 @@ function DigitisationTrackerTab({ gbifRecords = [] }) {
                                   </div>
                                 );
                               })()}
-                              {/* File list */}
-                              <div style={{ padding:"10px 14px", display:"flex", flexDirection:"column", gap:4 }}>
-                                {s.rows.map((r, j) => {
-                                  const kind = classifyAsset(r.title, r.type, r.format);
-                                  const kCol = kind==="image"?"#64b67a":kind==="pdf"?"#8275ab":kind==="csv"?"#8275ab":"#94a3b8";
-                                  return (
-                                    <div key={j} style={{ display:"flex", gap:10, alignItems:"center" }}>
-                                      <span style={{ color:kCol, width:40, flexShrink:0 }}>{kind==="image"?"🖼️":kind==="pdf"?"📄":kind==="csv"?"📋":"📎"}</span>
-                                      <span style={{ color:"rgba(255,255,255,0.65)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }} title={r.title}>{r.title}</span>
-                                      {r.format && <span style={{ color:"rgba(255,255,255,0.25)", flexShrink:0 }}>{r.format}</span>}
-                                    </div>
-                                  );
-                                })}
+                              {/* Storage coverage — full-width grid */}
+                              <div style={{ padding:"10px 14px" }}>
+                                <div style={{ fontSize:9, color:"rgba(255,255,255,0.3)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:8 }}>Storage Coverage</div>
+                                <div style={{ display:"grid", gridTemplateColumns:"repeat(6, 1fr)", gap:8 }}>
+                                  {STORAGE_CATEGORIES.map(cat => {
+                                    const catRows = s.rows.filter(r => r.scanType === cat.key);
+                                    const has = catRows.length > 0;
+                                    const latestDate = has
+                                      ? catRows.map(r => r.created).filter(Boolean).sort().reverse()[0]
+                                      : null;
+                                    return (
+                                      <div key={cat.key} style={{
+                                        background: has ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.2)",
+                                        border: `1px solid ${has ? cat.color + "55" : "rgba(255,255,255,0.06)"}`,
+                                        borderRadius:6,
+                                        padding:"8px 10px",
+                                      }}>
+                                        <div style={{ fontSize:9, fontWeight:700, textTransform:"uppercase", letterSpacing:"0.06em", color: has ? cat.color : "rgba(255,255,255,0.18)", marginBottom:5 }}>
+                                          {cat.label}
+                                        </div>
+                                        <div style={{ marginBottom:4 }}>
+                                          {has
+                                            ? <span style={{ color:"#64b67a", fontSize:13 }}>✓</span>
+                                            : <span style={{ color:"#e57373", fontSize:10 }}>✗ missing</span>
+                                          }
+                                        </div>
+                                        <div style={{ fontSize:9, color:"rgba(255,255,255,0.22)", marginBottom: has ? 6 : 0 }}>
+                                          {latestDate ?? (has ? "—" : "")}
+                                        </div>
+                                        {has && catRows.map((r, j) => {
+                                          const kind = classifyAsset(r.title, r.type, r.format);
+                                          const kCol = kind==="image"?"#64b67a":kind==="pdf"?"#8275ab":kind==="csv"?"#8275ab":"#94a3b8";
+                                          return (
+                                            <div key={j} style={{ display:"flex", gap:4, alignItems:"center", marginTop:3 }}>
+                                              <span style={{ color:kCol, fontSize:10, flexShrink:0 }}>{kind==="image"?"🖼️":kind==="pdf"?"📄":kind==="csv"?"📋":"📎"}</span>
+                                              <span style={{ color:"rgba(255,255,255,0.5)", fontSize:9, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }} title={r.title}>{r.title}</span>
+                                            </div>
+                                          );
+                                        })}
+                                      </div>
+                                    );
+                                  })}
+                                </div>
                               </div>
                             </div>
                           )}
                         </div>
                       );
                     })}
+
+                    {/* Archival Documents section */}
+                    {archivalCount > 0 && (() => {
+                      const grouped = {};
+                      col.archivalDocs.forEach(d => { const k = d.title || "Untitled"; if (!grouped[k]) grouped[k] = []; grouped[k].push(d); });
+                      return (
+                        <div style={{ borderTop:"2px solid rgba(130,117,171,0.3)" }}>
+                          <div style={{ padding:"10px 22px 6px", fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(130,117,171,0.8)", textTransform:"uppercase", letterSpacing:"0.08em", background:"rgba(130,117,171,0.05)" }}>▤ Archival Documents</div>
+                          {Object.entries(grouped).map(([title, docs], gi) => {
+                            const rowKey = `${col.id}:archival:${title}`;
+                            const isOpen = expandedSet === rowKey;
+                            const locationCount = STORAGE_CATEGORIES.filter(cat => docs.some(d => d.scanType === cat.key)).length;
+                            const totalFiles = docs.length;
+                            return (
+                              <div key={title}>
+                                <div onClick={() => setExpandedSet(isOpen ? null : rowKey)}
+                                  style={{ display:"flex", alignItems:"center", gap:12, padding:"10px 22px", borderBottom: !isOpen && gi < Object.keys(grouped).length - 1 ? "1px solid rgba(255,255,255,0.04)" : "none", cursor:"pointer", background: isOpen ? "rgba(255,255,255,0.03)" : "transparent" }}
+                                  onMouseEnter={e => { if (!isOpen) e.currentTarget.style.background = "rgba(255,255,255,0.02)"; }}
+                                  onMouseLeave={e => { if (!isOpen) e.currentTarget.style.background = "transparent"; }}>
+                                  <span style={{ color:"#8275ab", fontSize:13, flexShrink:0 }}>▤</span>
+                                  <span style={{ fontFamily:"'Roboto Mono',monospace", fontSize:11, color:"#8275ab", fontWeight:600, flex:1, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }} title={title}>{title}</span>
+                                  <span style={{ fontFamily:"'Roboto Mono',monospace", fontSize:10, color:"rgba(255,255,255,0.3)", flexShrink:0 }}>{locationCount} / {STORAGE_CATEGORIES.length} locations</span>
+                                  <span style={{ fontFamily:"'Roboto Mono',monospace", fontSize:10, color:"rgba(255,255,255,0.3)", flexShrink:0 }}>{isOpen ? "▲ hide" : `▼ ${totalFiles} file${totalFiles !== 1 ? "s" : ""}`}</span>
+                                </div>
+                                {isOpen && (
+                                  <div style={{ margin:"0 16px 8px", background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:8, overflow:"hidden", fontSize:11, fontFamily:"'Roboto Mono',monospace" }}>
+                                    {/* Asset metadata for this archival document */}
+                                    {(() => {
+                                      const ref = docs[0];
+                                      const CORE = { identifier:"Identifier (URL)", type:"Type", format:"Format (MIME)", creator:"Creator", licence:"Licence", rightsHolder:"Rights Holder" };
+                                      const EXT  = { description:"Description", created:"Date Created", publisher:"Publisher", references:"References", persistentIdentifier:"Persistent ID" };
+                                      const getVal = f => { const r = docs.find(d => d[f] && d[f].toString().trim()); return r ? r[f].toString().trim() : ""; };
+                                      const renderF = (key, label) => {
+                                        const val = getVal(key);
+                                        return (
+                                          <div key={key} style={{ display:"flex", alignItems:"flex-start", gap:6, padding:"3px 0", borderBottom:"1px solid rgba(255,255,255,0.03)" }}>
+                                            <span style={{ color: val ? "#64b67a" : "rgba(255,255,255,0.18)", fontSize:10, flexShrink:0, marginTop:1 }}>{val ? "✓" : "✗"}</span>
+                                            <div style={{ flex:1, minWidth:0 }}>
+                                              <span style={{ fontSize:9, color:"rgba(255,255,255,0.28)", textTransform:"uppercase", letterSpacing:"0.06em" }}>{label}</span>
+                                              {val && <div style={{ fontSize:10, color:"rgba(255,255,255,0.5)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", marginTop:1 }} title={val}>{val}</div>}
+                                            </div>
+                                          </div>
+                                        );
+                                      };
+                                      return (
+                                        <div style={{ padding:"10px 14px", borderBottom:"1px solid rgba(255,255,255,0.07)", background:"rgba(0,0,0,0.15)" }}>
+                                          <div style={{ fontSize:9, color:"rgba(255,255,255,0.3)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:8 }}>Asset Metadata</div>
+                                          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"0 24px" }}>
+                                            <div>
+                                              <div style={{ fontSize:9, color:"rgba(255,255,255,0.2)", textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:4 }}>Core</div>
+                                              {Object.entries(CORE).map(([k, l]) => renderF(k, l))}
+                                            </div>
+                                            <div>
+                                              <div style={{ fontSize:9, color:"rgba(255,255,255,0.2)", textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:4 }}>Extended</div>
+                                              {Object.entries(EXT).map(([k, l]) => renderF(k, l))}
+                                            </div>
+                                          </div>
+                                        </div>
+                                      );
+                                    })()}
+                                    {/* Storage coverage */}
+                                    <div style={{ padding:"12px 14px" }}>
+                                      <div style={{ fontSize:9, color:"rgba(255,255,255,0.3)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:8 }}>Storage Coverage</div>
+                                      <div style={{ display:"grid", gridTemplateColumns:"repeat(6, 1fr)", gap:8 }}>
+                                        {STORAGE_CATEGORIES.map(cat => {
+                                          const catRows = docs.filter(d => d.scanType === cat.key);
+                                          const has = catRows.length > 0;
+                                          const latestDate = has ? catRows.map(d => d.created).filter(Boolean).sort().reverse()[0] : null;
+                                          return (
+                                            <div key={cat.key} style={{ background: has ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.2)", border:`1px solid ${has ? cat.color+"55" : "rgba(255,255,255,0.06)"}`, borderRadius:6, padding:"8px 10px" }}>
+                                              <div style={{ fontSize:9, fontWeight:700, textTransform:"uppercase", letterSpacing:"0.06em", color: has ? cat.color : "rgba(255,255,255,0.18)", marginBottom:5 }}>{cat.label}</div>
+                                              <div style={{ marginBottom:4 }}>{has ? <span style={{ color:"#64b67a", fontSize:13 }}>✓</span> : <span style={{ color:"#e57373", fontSize:10 }}>✗ missing</span>}</div>
+                                              <div style={{ fontSize:9, color:"rgba(255,255,255,0.22)", marginBottom: has ? 6 : 0 }}>{latestDate ?? (has ? "—" : "")}</div>
+                                              {has && catRows.map((d, j) => (
+                                                <div key={j} style={{ display:"flex", gap:4, alignItems:"center", marginTop:3 }}>
+                                                  <span style={{ color:"#8275ab", fontSize:10, flexShrink:0 }}>📄</span>
+                                                  <span style={{ color:"rgba(255,255,255,0.5)", fontSize:9, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }} title={d.title}>{d.title}</span>
+                                                </div>
+                                              ))}
+                                            </div>
+                                          );
+                                        })}
+                                      </div>
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()}
+
+                    {/* Metadata section */}
+                    {col.csvs.length > 0 && (() => {
+                      const grouped = {};
+                      col.csvs.forEach(r => { const k = r.title || "Untitled"; if (!grouped[k]) grouped[k] = []; grouped[k].push(r); });
+                      return (
+                        <div style={{ borderTop:"2px solid rgba(100,182,122,0.3)" }}>
+                          <div style={{ padding:"10px 22px 6px", fontSize:10, fontFamily:"'Roboto Mono',monospace", color:"rgba(100,182,122,0.8)", textTransform:"uppercase", letterSpacing:"0.08em", background:"rgba(100,182,122,0.05)" }}>📋 Metadata</div>
+                          {Object.entries(grouped).map(([title, rows], gi) => {
+                            const rowKey = `${col.id}:csv:${title}`;
+                            const isOpen = expandedSet === rowKey;
+                            const locationCount = STORAGE_CATEGORIES.filter(cat => rows.some(r => r.scanType === cat.key)).length;
+                            const totalFiles = rows.length;
+                            return (
+                              <div key={title}>
+                                <div onClick={() => setExpandedSet(isOpen ? null : rowKey)}
+                                  style={{ display:"flex", alignItems:"center", gap:12, padding:"10px 22px", borderBottom: !isOpen && gi < Object.keys(grouped).length - 1 ? "1px solid rgba(255,255,255,0.04)" : "none", cursor:"pointer", background: isOpen ? "rgba(255,255,255,0.03)" : "transparent" }}
+                                  onMouseEnter={e => { if (!isOpen) e.currentTarget.style.background = "rgba(255,255,255,0.02)"; }}
+                                  onMouseLeave={e => { if (!isOpen) e.currentTarget.style.background = "transparent"; }}>
+                                  <span style={{ color:"#64b67a", fontSize:13, flexShrink:0 }}>📋</span>
+                                  <span style={{ fontFamily:"'Roboto Mono',monospace", fontSize:11, color:"#64b67a", fontWeight:600, flex:1, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }} title={title}>{title}</span>
+                                  <span style={{ fontFamily:"'Roboto Mono',monospace", fontSize:10, color:"rgba(255,255,255,0.3)", flexShrink:0 }}>{locationCount} / {STORAGE_CATEGORIES.length} locations</span>
+                                  <span style={{ fontFamily:"'Roboto Mono',monospace", fontSize:10, color:"rgba(255,255,255,0.3)", flexShrink:0 }}>{isOpen ? "▲ hide" : `▼ ${totalFiles} file${totalFiles !== 1 ? "s" : ""}`}</span>
+                                </div>
+                                {isOpen && (
+                                  <div style={{ margin:"0 16px 8px", background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:8, overflow:"hidden", fontSize:11, fontFamily:"'Roboto Mono',monospace" }}>
+                                    {/* Asset metadata for this metadata file */}
+                                    {(() => {
+                                      const CORE = { identifier:"Identifier (URL)", type:"Type", format:"Format (MIME)", creator:"Creator", licence:"Licence", rightsHolder:"Rights Holder" };
+                                      const EXT  = { description:"Description", created:"Date Created", publisher:"Publisher", references:"References", persistentIdentifier:"Persistent ID" };
+                                      const getVal = f => { const r = rows.find(d => d[f] && d[f].toString().trim()); return r ? r[f].toString().trim() : ""; };
+                                      const renderF = (key, label) => {
+                                        const val = getVal(key);
+                                        return (
+                                          <div key={key} style={{ display:"flex", alignItems:"flex-start", gap:6, padding:"3px 0", borderBottom:"1px solid rgba(255,255,255,0.03)" }}>
+                                            <span style={{ color: val ? "#64b67a" : "rgba(255,255,255,0.18)", fontSize:10, flexShrink:0, marginTop:1 }}>{val ? "✓" : "✗"}</span>
+                                            <div style={{ flex:1, minWidth:0 }}>
+                                              <span style={{ fontSize:9, color:"rgba(255,255,255,0.28)", textTransform:"uppercase", letterSpacing:"0.06em" }}>{label}</span>
+                                              {val && <div style={{ fontSize:10, color:"rgba(255,255,255,0.5)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", marginTop:1 }} title={val}>{val}</div>}
+                                            </div>
+                                          </div>
+                                        );
+                                      };
+                                      return (
+                                        <div style={{ padding:"10px 14px", borderBottom:"1px solid rgba(255,255,255,0.07)", background:"rgba(0,0,0,0.15)" }}>
+                                          <div style={{ fontSize:9, color:"rgba(255,255,255,0.3)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:8 }}>Asset Metadata</div>
+                                          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"0 24px" }}>
+                                            <div>
+                                              <div style={{ fontSize:9, color:"rgba(255,255,255,0.2)", textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:4 }}>Core</div>
+                                              {Object.entries(CORE).map(([k, l]) => renderF(k, l))}
+                                            </div>
+                                            <div>
+                                              <div style={{ fontSize:9, color:"rgba(255,255,255,0.2)", textTransform:"uppercase", letterSpacing:"0.07em", marginBottom:4 }}>Extended</div>
+                                              {Object.entries(EXT).map(([k, l]) => renderF(k, l))}
+                                            </div>
+                                          </div>
+                                        </div>
+                                      );
+                                    })()}
+                                    {/* Storage coverage */}
+                                    <div style={{ padding:"12px 14px" }}>
+                                      <div style={{ fontSize:9, color:"rgba(255,255,255,0.3)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:8 }}>Storage Coverage</div>
+                                      <div style={{ display:"grid", gridTemplateColumns:"repeat(6, 1fr)", gap:8 }}>
+                                      {STORAGE_CATEGORIES.map(cat => {
+                                        const catRows = rows.filter(r => r.scanType === cat.key);
+                                        const has = catRows.length > 0;
+                                        const latestDate = has ? catRows.map(r => r.created).filter(Boolean).sort().reverse()[0] : null;
+                                        return (
+                                          <div key={cat.key} style={{ background: has ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.2)", border:`1px solid ${has ? cat.color+"55" : "rgba(255,255,255,0.06)"}`, borderRadius:6, padding:"8px 10px" }}>
+                                            <div style={{ fontSize:9, fontWeight:700, textTransform:"uppercase", letterSpacing:"0.06em", color: has ? cat.color : "rgba(255,255,255,0.18)", marginBottom:5 }}>{cat.label}</div>
+                                            <div style={{ marginBottom:4 }}>{has ? <span style={{ color:"#64b67a", fontSize:13 }}>✓</span> : <span style={{ color:"#e57373", fontSize:10 }}>✗ missing</span>}</div>
+                                            <div style={{ fontSize:9, color:"rgba(255,255,255,0.22)", marginBottom: has ? 6 : 0 }}>{latestDate ?? (has ? "—" : "")}</div>
+                                            {has && catRows.map((r, j) => (
+                                              <div key={j} style={{ display:"flex", gap:4, alignItems:"center", marginTop:3 }}>
+                                                <span style={{ color:"#64b67a", fontSize:10, flexShrink:0 }}>📋</span>
+                                                <span style={{ color:"rgba(255,255,255,0.5)", fontSize:9, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }} title={r.title}>{r.title}</span>
+                                              </div>
+                                            ))}
+                                          </div>
+                                        );
+                                      })}
+                                      </div>
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()}
                   </div>
                 )}
               </div>
