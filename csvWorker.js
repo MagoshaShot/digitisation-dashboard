@@ -113,10 +113,12 @@ function buildIndex(headers) {
 function parseRow(cols, ix) {
   const get = i => (i>=0&&i<cols.length ? cols[i].replace(/^"|"$/g,"").trim() : "");
   const mediaType   = get(ix.media)||get(ix.mediaType2);
+  const mediaValue  = get(ix.media) || get(ix.mediaType2);
   const hasMediaVal = get(ix.hasMedia).toLowerCase();
   const hasImg = mediaType.toLowerCase().includes("stillimage")
               || mediaType.toLowerCase().includes("image")
               || hasMediaVal==="true" || hasMediaVal==="1" || hasMediaVal==="yes";
+  const imageUrl = hasImg && /^(https?:\/\/|www\.)/i.test(mediaValue) ? mediaValue : "";
   const issueStr = get(ix.issues);
   const issues   = issueStr ? issueStr.split(";").map(s=>s.trim()).filter(Boolean) : [];
   const province = get(ix.province);
@@ -138,10 +140,9 @@ function parseRow(cols, ix) {
     institution:  normaliseInstitution(get(ix.instCode)||get(ix.collCode)),
     ownerInst:    normaliseInstitution(get(ix.ownerInst)||get(ix.instCode)||get(ix.collCode)),
     collectionCode: get(ix.collCode)||"—",
-    hasImage:     hasImg, imageCount:hasImg?1:0,
+    hasImage:     hasImg, imageCount:hasImg?1:0, imageUrl:imageUrl||null,
     issues, gbifKey:get(ix.gbifID),
     status:       hasImg?"digitized":issues.length?"needs_review":"pending",
-    biome:        classifyBiome(get(ix.locality)||get(ix.county)||"", province),
     kingdom:      normaliseKingdom(get(ix.kingdom)),
     typeStatus, basisOfRecord:get(ix.basisOfRecord)||"UNKNOWN",
     hasCoords:    !!(lat&&lon), identifiedBy:get(ix.identifiedBy)||"—",
