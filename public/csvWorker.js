@@ -144,7 +144,10 @@ function parseRow(cols, ix) {
     biome:        classifyBiome(get(ix.locality)||get(ix.county)||"", province),
     kingdom:      normaliseKingdom(get(ix.kingdom)),
     typeStatus, basisOfRecord:get(ix.basisOfRecord)||"UNKNOWN",
-    hasCoords:    !!(lat&&lon), identifiedBy:get(ix.identifiedBy)||"—",
+    hasCoords:    !!(lat&&lon),
+    lat:          lat ? parseFloat(lat) : null,
+    lng:          lon ? parseFloat(lon) : null,
+    identifiedBy:get(ix.identifiedBy)||"—",
     taxonClass:   get(ix.taxonClass)||"—",
   };
 }
